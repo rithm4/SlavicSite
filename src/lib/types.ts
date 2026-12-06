@@ -1,3 +1,5 @@
+import type { ProductDims } from '../config/catalog'
+
 export interface CustomItem {
   id: string
   name: string
@@ -11,8 +13,8 @@ export interface CustomItem {
 
 export type ClientType = 'pf' | 'pj'
 export type DeliveryMethod = 'pickup' | 'delivery'
-/** În ce unitate introduce clientul cantitățile. Intern, cantitatea e mereu în bucăți. */
-export type QtyUnit = 'pallet' | 'piece'
+/** În ce unitate introduce clientul cantitățile: paleți sau metri cubi. Intern, cantitatea e mereu în bucăți. */
+export type QtyUnit = 'pallet' | 'm3'
 
 export interface ClientInfo {
   type: ClientType
@@ -31,6 +33,8 @@ export interface ClientInfo {
 export interface OrderDraft {
   /** productId -> cantitate */
   standard: Record<string, number>
+  /** productId -> dimensiunile alese de client, doar pentru produsele cu dimensiuni schimbate */
+  sizes?: Record<string, ProductDims>
   custom: CustomItem[]
   qtyUnit: QtyUnit
   deliveryMethod: DeliveryMethod

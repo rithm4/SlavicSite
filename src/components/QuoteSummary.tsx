@@ -1,5 +1,5 @@
 import { currency, vatRate } from '../config/company'
-import { approxPallets, formatMoney, formatPallets, formatQty } from '../lib/format'
+import { approxPallets, formatMoney, formatPallets, formatUnitQty } from '../lib/format'
 import type { Quote } from '../lib/types'
 
 export function QuoteTotals({ quote }: { quote: Quote }) {
@@ -54,7 +54,7 @@ export function QuoteSummary({ quote }: { quote: Quote }) {
               <span>
                 {l.description}
                 <small className="muted">
-                  {formatQty(l.qty)} {l.unit} ({approxPallets(l.pallets)}) · {l.details}
+                  {formatUnitQty(l.qty, l.unit)} ({approxPallets(l.pallets)}) · {l.details}
                 </small>
               </span>
               <span>{formatMoney(l.total)}</span>

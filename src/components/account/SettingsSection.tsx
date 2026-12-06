@@ -1,3 +1,4 @@
+import { LogOut } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { company } from '../../config/company'
@@ -34,7 +35,7 @@ export function SettingsSection() {
       <header className="cab-head">
         <div>
           <h2>Setări</h2>
-          <p className="muted">Intrați în cont cu {user?.email}.</p>
+          <p className="muted">Vă conectați cu adresa {user?.email}.</p>
         </div>
       </header>
 
@@ -63,6 +64,18 @@ export function SettingsSection() {
           </button>
         </div>
       </form>
+
+      {/* ieșirea din cont pe telefon și tabletă; pe calculator e jos, în meniul din stânga (vezi .cab-signout) */}
+      <div className="cab-block cab-signout">
+        <div>
+          <h3>Ieșire din cont</h3>
+          <p className="muted">Pe un dispozitiv folosit și de alții, ieșiți din cont după ce terminați.</p>
+        </div>
+        <button type="button" className="btn secondary btn-icon" onClick={() => void backend?.signOut()}>
+          <LogOut size={16} aria-hidden="true" />
+          Ieșire din cont
+        </button>
+      </div>
 
       <div className="cab-block">
         <h3>Ștergerea contului</h3>

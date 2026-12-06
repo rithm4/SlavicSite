@@ -2,18 +2,17 @@ import { useState } from 'react'
 import { DayPicker } from 'react-day-picker'
 import { ro } from 'react-day-picker/locale'
 import 'react-day-picker/style.css'
-import { calendarRules, holidays } from '../config/calendar'
+import { holidays } from '../config/calendar'
 import type { DeliveryAddress } from '../lib/backend/types'
 import { deliveryRules } from '../config/catalog'
 import { currency } from '../config/company'
 import { formatDateRo, fromIsoDate, isFullyBooked, toIsoDate } from '../lib/dates'
-import { formatMoney, formatPallets } from '../lib/format'
+import { formatMoney } from '../lib/format'
 import type { StepProps } from './stepProps'
 
 interface ScheduleStepProps extends StepProps {
   earliest: Date
   latest: Date
-  leadDays: number
   booked: Record<string, number>
   /** Zilele ocupate nu s-au putut verifica (fără legătură cu serverul). */
   bookedUnknown?: boolean
@@ -24,11 +23,9 @@ interface ScheduleStepProps extends StepProps {
 export function ScheduleStep({
   draft,
   update,
-  quote,
   showErrors,
   earliest,
   latest,
-  leadDays,
   booked,
   bookedUnknown = false,
   savedAddresses = [],
@@ -159,20 +156,9 @@ export function ScheduleStep({
               Nu am putut verifica acum zilele ocupate. Alegeți data dorită: v-o confirmăm la telefon.
             </p>
           )}
-          <p className="info">
-            Termen de execuție: <strong>{leadDays} zile lucrătoare</strong>
-            {draft.custom.length > 0 && ', include elementele personalizate'}.
-            <br />
-            Prima dată disponibilă: <strong>{formatDateRo(earliest)}</strong>.
-            <br />
-            Volum de transport: <strong>≈ {formatPallets(quote.totalPallets)}</strong>.
-          </p>
           <ul className="legend">
             <li>
               <span className="dot disabled" /> Indisponibil: weekend, sărbătoare sau prea devreme
-            </li>
-            <li>
-              <span className="dot booked" /> Zi ocupată ({calendarRules.maxOrdersPerDay} comenzi) sau închisă
             </li>
           </ul>
         </div>

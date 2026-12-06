@@ -6,6 +6,19 @@ import type { CabinetData } from './Cabinet'
 import { Notice } from './shared'
 import { dateOf, errorText, kindLabel, openDocument } from './util'
 
+/** Numerele de comandă din titluri (EV-2026-0001) rămân întregi, nu se rup la cratimă pe ecranele înguste. */
+function keepCodes(text: string) {
+  return text.split(/([A-Z]{2,}-\d{4}-\d{3,})/).map((part, i) =>
+    i % 2 ? (
+      <span key={i} className="nowrap">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  )
+}
+
 export function DocumentsSection({ data }: { data: CabinetData }) {
   const { backend } = useAccount()
   const { orders, documents, loading } = data
@@ -36,19 +49,24 @@ export function DocumentsSection({ data }: { data: CabinetData }) {
               <li key={d.id}>
                 <span className="doc-kind">{kindLabel(d.kind)}</span>
                 <span className="doc-name">
-                  <strong>{d.title}</strong>
+                  <strong>{keepCodes(d.title)}</strong>
                   <span className="muted">
-                    {d.orderNumber ? `Comanda ${d.orderNumber} · ` : ''}
+                    {d.orderNumber && (
+                      <>
+                        Comanda <span className="nowrap">{d.orderNumber}</span> ·{' '}
+                      </>
+                    )}
                     {dateOf(d.createdAt)}
                   </span>
                 </span>
                 <button
                   type="button"
-                  className="btn secondary btn-icon"
+                  className="btn secondary btn-icon doc-get"
+                  aria-label={`Descarcă: ${d.title}`}
                   onClick={() => backend && run(() => openDocument(backend, d))}
                 >
                   <Download size={16} aria-hidden="true" />
-                  Descarcă
+                  <span>Descarcă</span>
                 </button>
               </li>
             ))}
@@ -61,7 +79,8 @@ export function DocumentsSection({ data }: { data: CabinetData }) {
         {orders.length === 0 ? (
           <p className="muted">{loading ? 'Se încarcă…' : 'Apar aici după prima comandă.'}</p>
         ) : (
-          <ul className="doc-list">
+          // eticheta de tip repetă titlul blocului; pe telefon o ascundem (vezi .doc-list.is-same-kind)
+          <ul className="doc-list is-same-kind">
             {orders.map((o) => (
               <li key={o.id}>
                 <span className="doc-kind">Factură proformă</span>
@@ -69,9 +88,14 @@ export function DocumentsSection({ data }: { data: CabinetData }) {
                   <strong>Nr. {o.number}</strong>
                   <span className="muted">{dateOf(o.issuedAt)}</span>
                 </span>
-                <button type="button" className="btn secondary btn-icon" onClick={() => run(() => downloadInvoice(o))}>
+                <button
+                  type="button"
+                  className="btn secondary btn-icon doc-get"
+                  aria-label={`Descarcă proforma ${o.number}`}
+                  onClick={() => run(() => downloadInvoice(o))}
+                >
                   <Download size={16} aria-hidden="true" />
-                  Descarcă
+                  <span>Descarcă</span>
                 </button>
               </li>
             ))}

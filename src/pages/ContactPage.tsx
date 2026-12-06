@@ -3,17 +3,18 @@ import { ContactForm } from '../components/site/ContactForm'
 import { CopyButton } from '../components/site/CopyButton'
 import { PageHero } from '../components/site/PageHero'
 import { company } from '../config/company'
+import { formatIban } from '../lib/format'
 
 export function ContactPage() {
   const tel = company.phone.replace(/\s/g, '')
   const weekdays = company.hours[0]
-  const requisites: { label: string; value: string; copy?: boolean }[] = [
+  const requisites: { label: string; value: string; shown?: string; copy?: boolean }[] = [
     { label: 'Denumire', value: company.name },
     { label: 'CUI', value: company.cui, copy: true },
     { label: 'Reg. Com.', value: company.regCom, copy: true },
     { label: 'Banca', value: company.bank.name },
     { label: 'SWIFT', value: company.bank.code, copy: true },
-    { label: 'IBAN', value: company.bank.iban, copy: true },
+    { label: 'IBAN', value: company.bank.iban, shown: formatIban(company.bank.iban), copy: true },
   ]
   return (
     <>
@@ -87,7 +88,7 @@ export function ContactPage() {
                 <div key={r.label}>
                   <dt>{r.label}</dt>
                   <dd>
-                    <span>{r.value}</span>
+                    <span>{r.shown ?? r.value}</span>
                     {r.copy && <CopyButton value={r.value} label={r.label} />}
                   </dd>
                 </div>

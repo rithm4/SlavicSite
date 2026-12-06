@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 import type { StandardProduct } from '../../config/catalog'
 import { currency } from '../../config/company'
-import { formatMoney, formatQty } from '../../lib/format'
+import { formatMoney, formatQty, formatUnitPrice, formatUnitQty } from '../../lib/format'
 import { productPhoto } from '../../lib/productPhotos'
 import { orderHref } from '../../lib/useRoute'
 
@@ -14,7 +14,7 @@ function palletPrice(product: StandardProduct) {
 export function ProductCard({ product }: { product: StandardProduct }) {
   const photo = productPhoto(product.id)
   return (
-    <article className="product-card reveal">
+    <article className={`product-card reveal${product.comingSoon ? ' is-soon' : ''}`}>
       <div className="product-card-art">
         {photo ? (
           <img className="product-photo" src={photo} width={1080} height={630} alt="" loading="lazy" decoding="async" />
@@ -24,21 +24,28 @@ export function ProductCard({ product }: { product: StandardProduct }) {
         <span className="product-card-size">{product.size} mm</span>
       </div>
       <h3>{product.name}</h3>
-      <p className="product-card-price">
-        <strong>{formatMoney(product.price)}</strong> {currency} / {product.unit}
-      </p>
+      {product.comingSoon ? (
+        <p className="product-card-price">
+          <span className="soon-badge">În curând</span>
+        </p>
+      ) : (
+        <p className="product-card-price">
+          <strong>{formatUnitPrice(product.price)}</strong> {currency} / {product.unit}
+        </p>
+      )}
+      {!product.comingSoon && (
       <dl className="product-card-meta">
         <div>
           <dt>Un palet</dt>
           <dd>
-            {formatQty(product.piecesPerPallet)} {product.unit} · {palletPrice(product)} {currency}
+            {formatUnitQty(product.piecesPerPallet, product.unit)} · {palletPrice(product)} {currency}
           </dd>
         </div>
         {product.perCrate && (
           <div>
             <dt>Într-o lădiță</dt>
             <dd>
-              {product.perCrate} {product.unit}
+              {formatUnitQty(product.perCrate, product.unit)}
             </dd>
           </div>
         )}
@@ -49,10 +56,17 @@ export function ProductCard({ product }: { product: StandardProduct }) {
           </div>
         )}
       </dl>
-      <a className="btn product-card-btn btn-icon" href={orderHref(product.id)} aria-label={`Comandă: ${product.name}`}>
-        Comandă
-        <ArrowRight size={16} aria-hidden="true" />
-      </a>
+      )}
+      {product.comingSoon ? (
+        <span className="btn product-card-btn is-disabled" aria-disabled="true">
+          Disponibil în curând
+        </span>
+      ) : (
+        <a className="btn product-card-btn btn-icon" href={orderHref(product.id)} aria-label={`Comandă: ${product.name}`}>
+          Comandă
+          <ArrowRight size={16} aria-hidden="true" />
+        </a>
+      )}
     </article>
   )
 }

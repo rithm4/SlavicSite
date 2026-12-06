@@ -679,6 +679,204 @@ a.btn-icon,
   color: var(--on-accent-2-muted);
 }
 
+/* ---------- Calendarul cu zilele libere: luna întreagă, cât două carduri; pe telefon pe tot rândul ---------- */
+
+.hero-cards .hc-wide {
+  grid-column: span 2;
+}
+
+.hc-calendar {
+  justify-content: flex-start;
+  gap: 10px;
+  padding-top: 14px;
+}
+
+.hcal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hcal-month {
+  font-family: var(--display);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-transform: capitalize;
+}
+
+.hcal-month span {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.hcal-navs {
+  display: flex;
+  gap: 6px;
+}
+
+.hcal-nav {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.hcal-nav:disabled {
+  background: transparent;
+  color: var(--muted);
+  opacity: 0.4;
+  cursor: default;
+}
+
+.hcal-nav:focus-visible,
+.hcal-day.is-free:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.hcal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.hcal-wd {
+  padding-bottom: 2px;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.hcal-day {
+  display: grid;
+  place-items: center;
+  height: 28px;
+  border-radius: 8px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* liber: pastilă albă, la clic deschide comanda pe ziua respectivă */
+.hcal-day.is-free {
+  background: var(--surface);
+  color: var(--text);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+/* plin sau închis de echipă */
+.hcal-day.is-booked {
+  background: var(--sand-2);
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+/* trecut, prea devreme, weekend sau sărbătoare */
+.hcal-day.is-off {
+  font-weight: 400;
+  color: var(--muted);
+  opacity: 0.5;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hcal-day.is-free:hover {
+    background: var(--success);
+    color: #fff;
+  }
+
+  .hcal-nav:not(:disabled):hover {
+    background: var(--dark);
+    color: #fff;
+  }
+}
+
+@media (max-width: 560px) {
+  .hcal-day {
+    height: 32px;
+  }
+}
+
+/* ecran lat: luna și săgețile într-o coloană în stânga, zilele în dreapta,
+   ca un card cu toată luna să rămână cât celelalte și primul ecran să încapă */
+@media (min-width: 1080px) {
+  .hero-split .hc-calendar {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 20px;
+    padding: 16px 18px 16px 22px;
+  }
+
+  .hero-split .hcal-head {
+    flex: 0 0 120px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 4px 0 2px;
+  }
+
+  .hero-split .hcal-month {
+    font-size: 1.25rem;
+  }
+
+  .hero-split .hcal-month span {
+    display: block;
+    font-size: 0.95rem;
+  }
+
+  .hero-split .hcal-grid {
+    flex: 1;
+    gap: 3px 4px;
+    align-content: center;
+  }
+
+  .hero-split .hcal-day {
+    height: 22px;
+    border-radius: 7px;
+    font-size: 0.8rem;
+  }
+}
+
+/* laptopuri joase: celule și mai scunde */
+@media (min-width: 1080px) and (max-height: 760px) {
+  .hero-split .hc-calendar {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .hero-split .hcal-grid {
+    gap: 2px 4px;
+  }
+
+  .hero-split .hcal-wd {
+    padding-bottom: 0;
+  }
+
+  .hero-split .hcal-day {
+    height: 18px;
+    font-size: 0.76rem;
+  }
+
+  .hcal-nav {
+    width: 28px;
+    height: 28px;
+  }
+}
+
 .hc-card.is-dark {
   background: var(--dark);
   color: #fff;
@@ -1572,10 +1770,20 @@ a.btn-icon,
   color: var(--text);
 }
 
-.product-card-btn:hover:not(:disabled) {
+.product-card-btn:hover:not(:disabled):not(.is-disabled) {
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;
+}
+
+.product-card-btn.is-disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.product-card.is-soon .product-photo {
+  opacity: 0.55;
+  filter: grayscale(0.4);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2425,25 +2633,35 @@ a.contact-card:hover {
   .carousel-dots {
     display: flex;
     justify-content: center;
-    gap: 6px;
-    margin-top: 14px;
+    margin-top: 5px;
   }
 
+  /* butonul e o zonă de atingere invizibilă (15 × 25 px); punctul mic se desenează în mijloc, cu ::before */
   .carousel-dots button {
-    width: 7px;
-    height: 7px;
+    position: relative;
+    width: 15px;
+    height: 25px;
     padding: 0;
     border: 0;
+    background: none;
+    cursor: pointer;
+    transition: width 0.3s var(--ease-out);
+  }
+
+  .carousel-dots button::before {
+    content: '';
+    position: absolute;
+    inset: 9px 4px;
     border-radius: 999px;
     background: var(--sand-2);
-    cursor: pointer;
-    transition:
-      width 0.3s var(--ease-out),
-      background-color 0.3s ease;
+    transition: background-color 0.3s ease;
   }
 
   .carousel-dots button.is-active {
-    width: 22px;
+    width: 30px;
+  }
+
+  .carousel-dots button.is-active::before {
     background: var(--text);
   }
 }

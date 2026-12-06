@@ -4,7 +4,7 @@ import { currency } from '../../config/company'
 import { orderStatuses, statusLabel } from '../../lib/backend/types'
 import type { OrderRecord, OrderStatus } from '../../lib/backend/types'
 import { formatDateRo, fromIsoDate } from '../../lib/dates'
-import { formatMoney, formatQty } from '../../lib/format'
+import { formatMoney, formatUnitQty } from '../../lib/format'
 import { dateTime } from './util'
 
 export function StatusBadge({ status }: { status: OrderStatus }) {
@@ -37,7 +37,7 @@ export function OrderDetails({ order }: { order: OrderRecord }) {
                   <small>{line.details}</small>
                 </td>
                 <td className="num">
-                  {formatQty(line.qty)} {line.unit}
+                  {formatUnitQty(line.qty, line.unit)}
                 </td>
                 <td className="num">{formatMoney(line.total)}</td>
               </tr>

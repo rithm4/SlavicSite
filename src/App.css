@@ -247,6 +247,8 @@
 .btn-add {
   width: 100%;
   cursor: pointer;
+  /* pe telefon textul se rupe în două rânduri egale, nu cu un cuvânt singur */
+  text-wrap: balance;
   padding: 14px;
   background: transparent;
   border: 1px dashed var(--input-border);
@@ -446,74 +448,170 @@ input[type='number']::-webkit-outer-spin-button {
 
 /* ---------- Catalog ---------- */
 
-.product-list {
+/* produsele din comandă: carduri cu poza sus, câte două pe rând (unul pe telefon) */
+.order-cards {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-radius: 16px;
-  background: var(--surface);
-  overflow: hidden;
-}
-
-.product-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 120px;
-  align-items: center;
-  gap: 6px 20px;
-  padding: 14px 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 12px;
 }
 
-.product-row + .product-row {
-  border-top: 1px solid var(--border);
-}
-
-.product-row.is-selected {
-  background: #fdf8ef;
-  box-shadow: inset 3px 0 0 var(--accent-2);
-}
-
-/* miniatura produsului, aceeași randare ca în catalog */
-.product-main {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-width: 0;
-}
-
-.product-thumb {
-  flex: none;
-  width: 76px;
-  height: auto;
-  aspect-ratio: 12 / 7;
-  object-fit: cover;
-  border-radius: 8px;
-  background: var(--surface-2);
-}
-
-.product-info {
+.order-card {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+  overflow: hidden;
+  transition: box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
-.product-info .muted {
-  font-size: 0.85rem;
+.order-card.is-selected {
+  background: #fdf8ef;
+  box-shadow: inset 0 0 0 2px var(--accent-2);
 }
 
-.product-total {
-  text-align: right;
+/* poza produsului, aceeași randare ca în catalog, pe toată lățimea cardului */
+.oc-photo {
+  margin: 6px 6px 0;
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.oc-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 12 / 7;
+  object-fit: cover;
+}
+
+.oc-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  padding: 12px 16px 16px;
+}
+
+.oc-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.oc-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+.oc-price {
+  flex: none;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.product-total .muted {
-  font-weight: 400;
+.oc-size {
+  color: var(--muted);
+}
+
+/* cantitatea jos, aliniată la fel în toate cardurile de pe un rând */
+.oc-qty {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.oc-qty .qty {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.oc-qty .qty-unit {
   font-size: 0.85rem;
 }
 
-.product-row .field-error {
-  grid-column: 1 / -1;
+.order-card .field-error {
+  margin: 0;
+}
+
+/* produs „în curând”: poza estompată, fără preț și fără câmpuri */
+.order-card.is-soon .oc-photo img {
+  opacity: 0.55;
+  filter: grayscale(0.4);
+}
+
+.soon-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 11px 4px;
+  line-height: 1;
+  text-align: center;
+  border-radius: 999px;
+  background: var(--accent-2);
+  color: var(--on-accent-2);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* mărimile fixe ale aceluiași produs (ex. fundul 30 × 40 / 30 × 50): alegerea schimbă poza și cantitatea */
+.oc-sizes {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.oc-sizes button {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.oc-sizes button small {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.oc-sizes button.is-active {
+  background: var(--dark);
+  color: #fff;
+}
+
+.oc-sizes button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .oc-sizes button:not(.is-active):hover {
+    background: var(--sand-2);
+    color: var(--text);
+  }
 }
 
 .qty-stepper {
@@ -545,7 +643,7 @@ input[type='number']::-webkit-outer-spin-button {
 }
 
 .qty-stepper input {
-  width: 72px;
+  width: 96px;
   border: none;
   border-inline: 1px solid var(--border);
   border-radius: 0;
@@ -555,16 +653,6 @@ input[type='number']::-webkit-outer-spin-button {
 
 .qty-stepper input:focus {
   box-shadow: inset 0 0 0 2px var(--accent);
-}
-
-@media (max-width: 560px) {
-  .product-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .product-total {
-    grid-column: 2;
-    font-size: 0.9rem;
-  }
 }
 
 /* ---------- Custom items ---------- */
@@ -709,13 +797,16 @@ input[type='number']::-webkit-outer-spin-button {
   text-transform: capitalize;
 }
 
+/* ca în calendarul de pe prima pagină: zilele libere se fac verzi la hover, ziua aleasă e verde */
 .calendar-wrap .rdp-day_button:hover:not(:disabled) {
-  background: var(--accent-soft);
+  background: #e3f1ea;
+  color: var(--success);
 }
 
-.calendar-wrap .rdp-selected .rdp-day_button {
-  background: var(--accent);
-  color: var(--on-accent);
+.calendar-wrap .rdp-selected .rdp-day_button,
+.calendar-wrap .rdp-selected .rdp-day_button:hover:not(:disabled) {
+  background: var(--success);
+  color: #fff;
   font-weight: 600;
 }
 
@@ -1094,10 +1185,6 @@ input[type='number']::-webkit-outer-spin-button {
   font-size: 0.9rem;
 }
 
-.product-row {
-  padding: 9px 14px;
-}
-
 .custom-card {
   padding: 12px 14px;
 }
@@ -1270,10 +1357,74 @@ textarea {
   color: var(--on-accent);
 }
 
-.product-size {
-  font-weight: 400;
+/* dimensiunile produselor din catalog, editabile: lungime × lățime × grosime */
+.dims-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
   color: var(--muted);
-  white-space: nowrap;
+}
+
+.dims-part {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dims-edit input {
+  width: 58px;
+  height: 32px;
+  padding: 0 6px;
+  border-color: var(--border-strong);
+  border-radius: 8px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.dims-edit.is-changed input[type='number'] {
+  border-color: var(--accent-2);
+  background: #fffaf0;
+}
+
+.dims-edit input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.dims-unit {
+  font-size: 0.9rem;
+}
+
+.dims-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--muted);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s ease, color 0.15s ease;
+}
+
+.dims-reset:hover {
+  color: var(--text);
+  text-decoration-color: currentColor;
+}
+
+.price-m3 {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.qty-unit strong {
+  font-weight: 600;
+  color: var(--text);
 }
 
 .qty {
@@ -1289,8 +1440,10 @@ textarea {
   white-space: nowrap;
 }
 
+/* destul de lat pentru 100 000 (6 cifre) */
 .qty-stepper input {
-  width: 64px;
+  width: 96px;
+  font-variant-numeric: tabular-nums;
 }
 
 .grid-3 {
@@ -1378,32 +1531,6 @@ textarea {
 
   .type-tab-label {
     font-size: 0.92rem;
-  }
-
-  /* rând produs: nume sus, cantitate + total jos */
-  .product-row {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 8px 12px;
-    padding: 12px;
-  }
-
-  .product-main {
-    grid-column: 1 / -1;
-    align-items: flex-start;
-  }
-
-  .product-thumb {
-    width: 60px;
-  }
-
-  .qty {
-    align-items: flex-start;
-  }
-
-  .product-total {
-    grid-column: 2;
-    align-self: start;
-    padding-top: 8px;
   }
 
   .qty-stepper button {

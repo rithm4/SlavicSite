@@ -1,10 +1,11 @@
-import { ArrowRight, ArrowUpRight, FileText, Layers, Stamp, Trees } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, FileText, Layers } from 'lucide-react'
 import { useRef } from 'react'
 import type { ComponentType } from 'react'
-import { standardProducts, woodTypes } from '../config/catalog'
-import { crate, crateElements } from '../config/crate'
+import { crateSize, standardProducts } from '../config/catalog'
+import { crateElements } from '../config/crate'
 import { currency } from '../config/company'
 import { Carousel } from '../components/site/Carousel'
+import { AvailabilityCard } from '../components/site/AvailabilityCard'
 import { CrateAssembly } from '../components/site/crate/CrateAssembly'
 import { DimensionsArt, InvoiceArt, PalletArt, SetArt } from '../components/site/Illustrations'
 import { ProductCard } from '../components/site/ProductCard'
@@ -16,8 +17,13 @@ import { href, orderHref } from '../lib/useRoute'
 
 const elementCount = Object.values(crateElements).reduce((n, e) => n + e.count, 0)
 
-// ISPM 15 e deja în cardurile de sus; aici, ce nu apare acolo
+// ce nu apare în cardurile de sus
 const advantages: { art: ComponentType; title: string; text: string }[] = [
+  {
+    art: InvoiceArt,
+    title: 'Proformă imediat',
+    text: 'Configurați comanda online și descărcați factura proformă în PDF, fără să așteptați o ofertă pe e-mail.',
+  },
   {
     art: DimensionsArt,
     title: 'Dimensiuni la comandă',
@@ -32,11 +38,6 @@ const advantages: { art: ComponentType; title: string; text: string }[] = [
     art: PalletArt,
     title: 'Livrare pe paleți',
     text: 'Comandați în paleți sau în bucăți. Ridicare de la depozit sau livrare la adresa firmei.',
-  },
-  {
-    art: InvoiceArt,
-    title: 'Proformă imediat',
-    text: 'Configurați comanda online și descărcați factura proformă în PDF, fără să așteptați o ofertă pe e-mail.',
   },
 ]
 
@@ -85,38 +86,34 @@ export function HomePage() {
                 <figure className="hb-card hb-image">
                   <CrateAssembly />
                   {crateSet && (
-                    // banda de sub lădiță: ce e, cât costă și, la un clic, comanda cu setul deja adăugat
+                    // banda de sub lădiță: ce e, cât costă și, la un clic, comanda cu setul deja adăugat (sau catalogul, cât setul e „în curând”)
                     <figcaption>
-                      <a className="hb-caption" href={orderHref(crateSet.id)}>
+                      <a className="hb-caption" href={crateSet.comingSoon ? href('produse') : orderHref(crateSet.id)}>
                         <span className="hb-caption-text">
                           <strong>Set complet pentru o lădiță</strong>
                           <small>
-                            {crate.length} × {crate.width} mm · {elementCount} elemente
+                            {crateSize.length} × {crateSize.width} mm · {elementCount} elemente
                             <span className="hide-sm">, livrate nemontate</span>
                           </small>
                         </span>
-                        <span className="hb-caption-price">
-                          {formatMoney(crateSet.price)} {currency}
-                          <small>/ {crateSet.unit}</small>
-                        </span>
+                        {crateSet.comingSoon ? (
+                          <span className="soon-badge">În curând</span>
+                        ) : (
+                          <span className="hb-caption-price">
+                            {formatMoney(crateSet.price)} {currency}
+                            <small>/ {crateSet.unit}</small>
+                          </span>
+                        )}
                         <ArrowRight className="hb-caption-go" size={18} aria-hidden="true" />
                       </a>
                     </figcaption>
                   )}
                 </figure>
 
-                {/* patru carduri cu repere: iconiță sus, jos titlul și o frază care spune ce înseamnă */}
+                {/* calendarul cu zilele libere (lat) și două carduri cu repere: iconiță sus, jos titlul și ce înseamnă */}
                 <ul className="hero-cards">
-                  <li>
-                    <div className="hc-card is-accent">
-                      <span className="hc-icon" aria-hidden="true">
-                        <Stamp size={20} />
-                      </span>
-                      <span className="hc-text">
-                        <strong>ISPM 15</strong>
-                        <span>Tratament termic și marcaj, la cerere</span>
-                      </span>
-                    </div>
+                  <li className="hc-wide">
+                    <AvailabilityCard />
                   </li>
                   <li>
                     <a className="hc-card" href={href('produse')}>
@@ -129,17 +126,6 @@ export function HomePage() {
                         <span>Tot ce intră într-o lădiță, plus setul complet</span>
                       </span>
                     </a>
-                  </li>
-                  <li>
-                    <div className="hc-card">
-                      <span className="hc-icon" aria-hidden="true">
-                        <Trees size={20} />
-                      </span>
-                      <span className="hc-text">
-                        <strong>{woodTypes.map((w, i) => (i ? w.name.toLowerCase() : w.name)).join(', ')}</strong>
-                        <span>{woodTypes.length} specii, pentru elemente la comandă</span>
-                      </span>
-                    </div>
                   </li>
                   <li>
                     <a className="hc-card is-dark" href={href('comanda')}>

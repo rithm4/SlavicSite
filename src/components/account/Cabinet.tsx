@@ -73,10 +73,11 @@ export function Cabinet() {
           {sections.map(({ id, label, icon: Icon }) => (
             <a key={id} href={`#/cont?sectiune=${id}`} aria-current={section === id ? 'page' : undefined}>
               <Icon size={18} />
-              {label}
+              <span>{label}</span>
             </a>
           ))}
         </nav>
+        {/* doar pe calculator, la capătul meniului; pe telefon ieșirea e în Setări, nu pe primul ecran */}
         <button type="button" className="cab-logout" onClick={() => void backend?.signOut()}>
           <LogOut size={18} />
           Ieșire din cont
@@ -93,7 +94,8 @@ export function Cabinet() {
         {error && <Notice kind="error">{error}</Notice>}
         {section === 'prezentare' && <Overview data={data} />}
         {section === 'comenzi' && <OrdersSection data={data} />}
-        {section === 'firma' && <CompanySection />}
+        {/* profilul vine după intrarea în cont: formularul se reface când sosește, altfel ar rămâne gol */}
+        {section === 'firma' && <CompanySection key={profile ? 'profil' : 'gol'} />}
         {section === 'adrese' && <AddressesSection />}
         {section === 'documente' && <DocumentsSection data={data} />}
         {section === 'setari' && <SettingsSection />}

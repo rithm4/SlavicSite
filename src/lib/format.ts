@@ -4,7 +4,15 @@ const moneyFormatter = new Intl.NumberFormat('ro-RO', {
 })
 
 export const formatMoney = (n: number) => moneyFormatter.format(n)
+
+/** Prețul unei bucăți: 2 zecimale, până la 4 când e nevoie (0,049 EUR). */
+const unitPriceFormatter = new Intl.NumberFormat('ro-RO', { minimumFractionDigits: 2, maximumFractionDigits: 4 })
+export const formatUnitPrice = (n: number) => unitPriceFormatter.format(n)
 export const formatQty = (n: number) => new Intl.NumberFormat('ro-RO').format(n)
+
+const m3Number = new Intl.NumberFormat('ro-RO', { maximumFractionDigits: 2 })
+/** „1,25 m³”; sub 0,01 apare „sub 0,01 m³”, ca să nu pară zero. */
+export const formatM3 = (n: number) => (n > 0 && n < 0.01 ? 'sub 0,01 m³' : `${m3Number.format(n)} m³`)
 
 const palletNumber = new Intl.NumberFormat('ro-RO', { maximumFractionDigits: 1 })
 
@@ -15,6 +23,16 @@ export function formatPallets(n: number): string {
   if (rounded === 1) return '1 palet'
   const de = Number.isInteger(rounded) && rounded >= 20 && (rounded % 100 === 0 || rounded % 100 >= 20)
   return `${palletNumber.format(rounded)}${de ? ' de' : ''} paleți`
+}
+
+/** IBAN-ul în grupuri de câte 4, ca pe facturi: „RO00 EXMP 0000 …” (la copiere se folosește cel fără spații). */
+export const formatIban = (iban: string) => iban.replace(/\s/g, '').replace(/(.{4})(?=.)/g, '$1 ')
+
+/** Cantitatea cu unitatea acordată: „6.000 buc", „1 set", „8 seturi", „400 de seturi" („buc" e prescurtare, rămâne la fel). */
+export function formatUnitQty(n: number, unit: string): string {
+  if (unit !== 'set' || n === 1) return `${formatQty(n)} ${unit}`
+  const de = Number.isInteger(n) && n >= 20 && (n % 100 === 0 || n % 100 >= 20)
+  return `${formatQty(n)}${de ? ' de' : ''} seturi`
 }
 
 // --- Suma în litere (ex. „o mie două sute cincizeci de euro, 40 cenți") ---

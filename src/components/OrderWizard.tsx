@@ -1,17 +1,17 @@
 import { ArrowLeft, ArrowRight, Check, Download, ExternalLink, FileDown, RotateCcw, UserRound } from 'lucide-react'
 import { addDays } from 'date-fns'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { calendarRules } from '../config/calendar'
 import { standardProducts } from '../config/catalog'
 import { currency, invoiceValidityDays } from '../config/company'
 import { useAccount } from '../lib/account'
 import { getBackend } from '../lib/backend'
+import { useBookedDays } from '../lib/useBookedDays'
 import type { CompanyProfile, DeliveryAddress } from '../lib/backend/types'
 import { downloadBlob } from '../lib/download'
 import { DRAFT_KEY } from '../lib/draft'
 import { hashParams, href } from '../lib/useRoute'
 import { formatMoney, formatPallets } from '../lib/format'
-import { earliestDate, formatDateRo, fromIsoDate, latestDate, leadDaysFor } from '../lib/dates'
+import { earliestDate, formatDateRo, fromIsoDate, isWorkingDay, latestDate, leadDaysFor } from '../lib/dates'
 import { computeQuote } from '../lib/pricing'
 import type { ClientInfo, OrderDraft, SavedOrder } from '../lib/types'
 import { scrollToY } from '../lib/smoothScroll'
@@ -36,7 +36,8 @@ const CLIENT_STEP = 2
 const emptyDraft = (): OrderDraft => ({
   standard: {},
   custom: [],
-  qtyUnit: 'pallet',
+  // cantitățile se scriu în m³ (comutatorul paleți / m³ a fost scos)
+  qtyUnit: 'm3',
   deliveryMethod: 'pickup',
   deliveryAddress: '',
   date: null,
@@ -50,7 +51,11 @@ function loadDraft(): OrderDraft {
       const draft = { ...emptyDraft(), ...(JSON.parse(saved) as OrderDraft) }
       // Comenzile se fac doar de firme (persoane juridice). Ciornele vechi aveau „idno” în loc de „cui”.
       const old = draft.client as Partial<ClientInfo> & { idno?: string }
-      return { ...draft, client: { ...emptyDraft().client, ...old, cui: old.cui ?? old.idno ?? '', type: 'pj' } }
+      // Ciornele vechi puteau fi în bucăți sau paleți; acum se lucrează doar în m³.
+      const qtyUnit = 'm3' as const
+      // Elementele „pe dimensiuni” nu se mai pot comanda separat (doar produsele din catalog, cu dimensiuni
+      // editabile): cele rămase într-o ciornă veche ar intra în total fără să se vadă în listă, deci se scot.
+      return { ...draft, qtyUnit, custom: [], client: { ...emptyDraft().client, ...old, cui: old.cui ?? old.idno ?? '', type: 'pj' } }
     }
   } catch {
     // ciorna salvată lipsește sau e coruptă — pornim de la zero
@@ -58,11 +63,22 @@ function loadDraft(): OrderDraft {
   return emptyDraft()
 }
 
-/** Dacă s-a venit de pe cardul unui produs (#/comanda?produs=…), îl adaugă cu un palet sau cantitatea minimă. */
+/**
+ * Dacă s-a venit de pe cardul unui produs (#/comanda?produs=…), îl adaugă cu un palet sau 1 m³.
+ * Dacă s-a venit din calendarul de pe prima pagină (#/comanda?data=YYYY-MM-DD), ziua e deja aleasă
+ * (pasul cu data o verifică din nou, după termenul comenzii).
+ */
 function withPreselected(draft: OrderDraft): OrderDraft {
-  const product = standardProducts.find((p) => p.id === hashParams().get('produs'))
-  if (!product || draft.standard[product.id]) return draft
-  const qty = draft.qtyUnit === 'pallet' ? product.piecesPerPallet : product.minQty
+  const params = hashParams()
+  const date = params.get('data')
+  if (date && /^\d{4}-\d{2}-\d{2}$/.test(date) && isWorkingDay(fromIsoDate(date))) draft = { ...draft, date }
+  const product = standardProducts.find((p) => p.id === params.get('produs'))
+  if (!product || product.comingSoon || draft.standard[product.id]) return draft
+  // cele vândute pe bucată (fundurile) pornesc de la un palet, restul de la 1 m³
+  const qty =
+    draft.qtyUnit === 'pallet' || product.byPiece
+      ? product.piecesPerPallet
+      : Math.max(product.minQty, Math.round(1 / product.volumeM3))
   return { ...draft, standard: { ...draft.standard, [product.id]: qty } }
 }
 
@@ -72,36 +88,21 @@ export function OrderWizard() {
   const [addresses, setAddresses] = useState<DeliveryAddress[]>([])
   const [step, setStep] = useState(0)
   const [showErrors, setShowErrors] = useState(false)
-  const [booked, setBooked] = useState<Record<string, number>>({})
   const [status, setStatus] = useState<'idle' | 'working' | 'order-failed' | 'pdf-failed'>('idle')
   const [result, setResult] = useState<{ order: SavedOrder; blob: Blob } | null>(null)
   // comanda deja înregistrată, dacă doar PDF-ul a eșuat: la reîncercare nu se mai creează una nouă
   const [pending, setPending] = useState<{ order: SavedOrder; draft: OrderDraft } | null>(null)
-  const [calendarUnknown, setCalendarUnknown] = useState(false)
   const wizardRef = useRef<HTMLDivElement>(null)
   const stepChanged = useRef(false)
 
+  // zilele pline și cele închise de echipă nu se pot alege în calendar; după o comandă se reîncarcă
+  const { booked, unknown: calendarUnknown } = useBookedDays(result)
   const quote = useMemo(() => computeQuote(draft), [draft])
   const leadDays = leadDaysFor(draft, quote.totalPieces)
   const earliest = useMemo(() => earliestDate(leadDays), [leadDays])
   const latest = useMemo(() => latestDate(), [])
   const errors = stepErrors(step, draft, quote, { earliest, latest, booked })
 
-  // zilele pline și cele închise de echipă nu se pot alege în calendar
-  useEffect(() => {
-    getBackend()
-      .then((b) => Promise.all([b.bookedCounts(), b.closedDays()]))
-      .then(([counts, closed]) => {
-        const full = Object.fromEntries(closed.map((c) => [c.day, calendarRules.maxOrdersPerDay]))
-        setBooked({ ...counts, ...full })
-        setCalendarUnknown(false)
-      })
-      .catch(() => {
-        // fără răspuns de la server lăsăm orice zi lucrătoare, dar clientul află că data se confirmă
-        setBooked({})
-        setCalendarUnknown(true)
-      })
-  }, [result])
 
   // Din cont: datele firmei se completează singure, o dată, dacă formularul e gol.
   const [prefilledFrom, setPrefilledFrom] = useState<CompanyProfile | null>(null)
@@ -355,7 +356,6 @@ export function OrderWizard() {
               {...stepProps}
               earliest={earliest}
               latest={latest}
-              leadDays={leadDays}
               booked={booked}
               bookedUnknown={calendarUnknown}
               savedAddresses={user ? addresses : []}
@@ -394,7 +394,7 @@ export function OrderWizard() {
             )}
             <div className="actions-total">
               <span className="muted">
-                {quote.totalPallets > 0 && `${formatPallets(quote.totalPallets)} · `}Total cu TVA
+                Total
               </span>
               <strong>
                 {formatMoney(quote.total)} {currency}

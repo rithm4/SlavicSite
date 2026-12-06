@@ -1,11 +1,10 @@
 import { ArrowRight, Paintbrush, Percent, TreeDeciduous } from 'lucide-react'
-import { customRules, finishes, standardProducts, volumeDiscounts, woodTypes } from '../config/catalog'
-import { crate } from '../config/crate'
+import { crateSize, customRules, finishes, standardProducts, volumeDiscounts, woodTypes } from '../config/catalog'
 import { currency } from '../config/company'
 import { HeroFacts, PageHero } from '../components/site/PageHero'
 import { ProductCard } from '../components/site/ProductCard'
 import { SectionHead } from '../components/site/SectionHead'
-import { formatMoney } from '../lib/format'
+import { formatMoney, formatUnitPrice } from '../lib/format'
 import { href } from '../lib/useRoute'
 
 const pct = (n: number) => `${Math.round(n * 100)}%`
@@ -26,7 +25,7 @@ export function ProductsPage() {
         aside={
           <HeroFacts
             items={[
-              { label: 'Preț de la', value: `${formatMoney(cheapest)} ${currency}/buc` },
+              { label: 'Preț de la', value: `${formatUnitPrice(cheapest)} ${currency}/buc` },
               { label: 'Specii de lemn', value: woodTypes.length },
               { label: 'Pentru export', value: 'ISPM 15' },
             ]}
@@ -40,7 +39,7 @@ export function ProductsPage() {
         <div className="container">
           <SectionHead
             title="Catalog standard"
-            text={`Elementele unei lădițe de ${crate.length} × ${crate.width} mm, la bucată sau ca set complet. Prețuri în ${currency}, fără TVA.`}
+            text={`Elementele unei lădițe de ${crateSize.length} × ${crateSize.width} mm, la bucată sau ca set complet. Prețuri în ${currency}, fără TVA.`}
           />
           <div className="product-grid cols-3">
             {standardProducts.map((p) => (

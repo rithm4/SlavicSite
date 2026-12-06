@@ -1,20 +1,60 @@
+import { RotateCcw } from 'lucide-react'
 import { useState } from 'react'
-import { standardProducts } from '../config/catalog'
+import { customRules, formatMm, standardProducts } from '../config/catalog'
+import type { ProductDims, StandardProduct } from '../config/catalog'
 import { currency } from '../config/company'
-import { formatMoney, formatQty } from '../lib/format'
+import { formatQty, formatUnitPrice, formatUnitQty } from '../lib/format'
+import { sizedProduct, validateDims } from '../lib/pricing'
 import { productPhoto } from '../lib/productPhotos'
-import type { QtyUnit } from '../lib/types'
-import { CustomItems } from './CustomItems'
 import { QtyInput } from './QtyInput'
 import type { StepProps } from './stepProps'
 
-type Tab = 'standard' | 'custom'
+/** Produsele de pe un card: unul singur sau mărimile fixe ale aceluiași produs (ex. fundul asamblat). */
+interface Card {
+  key: string
+  name: string
+  items: StandardProduct[]
+}
 
-export function ProductsStep(props: StepProps) {
-  const { draft, update } = props
-  const standardCount = Object.keys(draft.standard).length
-  const customCount = draft.custom.length
-  const [tab, setTab] = useState<Tab>(customCount > 0 && standardCount === 0 ? 'custom' : 'standard')
+function cardsOf(products: StandardProduct[]): Card[] {
+  const cards: Card[] = []
+  for (const p of products) {
+    const card = p.group && cards.find((c) => c.key === p.group!.id)
+    if (card) card.items.push(p)
+    else cards.push({ key: p.group?.id ?? p.id, name: p.group?.name ?? p.name, items: [p] })
+  }
+  return cards
+}
+
+const cards = cardsOf(standardProducts)
+
+/** O dimensiune în mm: acceptă zecimale cu virgulă sau punct (2,5), rotunjite la 0,1 mm. */
+function DimInput({ label, invalid, value, onChange }: { label: string; invalid: boolean; value: number; onChange: (mm: number) => void }) {
+  // ce scrie clientul, cât timp scrie: așa „2,” rămâne în câmp până termină numărul
+  const [typing, setTyping] = useState<string | null>(null)
+  return (
+    <input
+      type="text"
+      inputMode="decimal"
+      autoComplete="off"
+      aria-label={label}
+      aria-invalid={invalid}
+      value={typing ?? (value ? formatMm(value) : '')}
+      onChange={(e) => {
+        const text = e.target.value.replace(/[^\d.,]/g, '')
+        setTyping(text)
+        const mm = Number(text.replace(',', '.'))
+        if (Number.isFinite(mm)) onChange(Math.round(Math.max(0, mm) * 10) / 10)
+      }}
+      onBlur={() => setTyping(null)}
+    />
+  )
+}
+
+/** Pasul 1: produsele din catalog, cu dimensiunile editabile și cantitatea în m³ (fundurile, în bucăți). */
+export function ProductsStep({ draft, update }: StepProps) {
+  // la cardurile cu mai multe mărimi: mărimea aleasă (poza și cantitatea afișate sunt ale ei)
+  const [chosen, setChosen] = useState<Record<string, string>>({})
 
   const setQty = (id: string, qty: number) => {
     const standard = { ...draft.standard }
@@ -23,109 +63,154 @@ export function ProductsStep(props: StepProps) {
     update({ standard })
   }
 
-  const tabs: [Tab, string, string, number][] = [
-    ['standard', 'Din catalog', 'Dimensiuni standard', standardCount],
-    ['custom', 'Pe dimensiuni', 'Mărimile dvs., preț automat', customCount],
+  // dimensiunile schimbate se păstrează doar cât diferă de cele standard
+  const setDim = (p: StandardProduct, key: keyof ProductDims, value: number) => {
+    if (!p.dims) return
+    const next = { ...(draft.sizes?.[p.id] ?? p.dims), [key]: value }
+    const sizes = { ...draft.sizes }
+    const same = (Object.keys(p.dims) as (keyof ProductDims)[]).every((k) => next[k] === p.dims![k])
+    if (same) delete sizes[p.id]
+    else sizes[p.id] = next
+    update({ sizes })
+  }
+  const resetDims = (p: StandardProduct) => {
+    const sizes = { ...draft.sizes }
+    delete sizes[p.id]
+    update({ sizes })
+  }
+
+  const { limitsMm } = customRules
+  const dimFields: [keyof ProductDims, string, { min: number; max: number }][] = [
+    ['lengthMm', 'Lungime', limitsMm.length],
+    ['widthMm', 'Lățime', limitsMm.width],
+    ['thicknessMm', 'Grosime', limitsMm.thickness],
   ]
+
+  /** Cantitatea unui produs, cu eroarea de cantitate minimă dedesubt. */
+  const quantity = (p: StandardProduct, dimsError: string | null) => {
+    const qty = draft.standard[p.id] ?? 0
+    const sized = sizedProduct(p, draft)
+    const tooLow = qty > 0 && !dimsError && qty < p.minQty
+    return {
+      input: (
+        <QtyInput
+          qty={qty}
+          piecesPerPallet={sized.piecesPerPallet}
+          volumeM3={sized.volumeM3}
+          unit={p.byPiece ? 'piece' : draft.qtyUnit}
+          pieceStep={p.minQty}
+          pieceLabel={p.unit}
+          label={`${p.name} ${sized.size}`}
+          invalid={tooLow}
+          onChange={(pieces) => setQty(p.id, pieces)}
+        />
+      ),
+      error: tooLow ? `Cantitatea minimă este ${formatUnitQty(p.minQty, p.unit)}.` : null,
+    }
+  }
 
   return (
     <div className="step">
       <div className="step-title-row">
         <h2 className="step-title">Ce doriți să comandați?</h2>
-        <div className="unit-toggle" role="radiogroup" aria-label="Cantitate în">
-          <span className="muted">Cantitate în:</span>
-          {(
-            [
-              ['pallet', 'Paleți'],
-              ['piece', 'Bucăți'],
-            ] as [QtyUnit, string][]
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              role="radio"
-              aria-checked={draft.qtyUnit === value}
-              className={draft.qtyUnit === value ? 'is-active' : ''}
-              onClick={() => update({ qtyUnit: value })}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
       </div>
 
-      <div className="type-tabs" role="tablist">
-        {tabs.map(([value, label, note, count]) => (
-          <button
-            key={value}
-            type="button"
-            role="tab"
-            aria-selected={tab === value}
-            className={tab === value ? 'is-active' : ''}
-            onClick={() => setTab(value)}
-          >
-            <span className="type-tab-label">
-              {label}
-              {count > 0 && <span className="badge">{count}</span>}
-            </span>
-            <small>{note}</small>
-          </button>
-        ))}
-      </div>
+      <ul className="order-cards">
+        {cards.map(({ key, name, items }) => {
+          const hasQty = (p: StandardProduct) => (draft.standard[p.id] ?? 0) > 0
+          // mărimea afișată: cea aleasă, altfel prima comandată, altfel prima
+          const first = items.find((p) => p.id === chosen[key]) ?? items.find(hasQty) ?? items[0]
+          const selected = items.some(hasQty)
+          const photo = productPhoto(first.id)
+          const sized = sizedProduct(first, draft)
+          const dimsError = sized.changed && sized.dims ? validateDims(sized.dims) : null
+          // pe bucată: prețul bucății; altfel prețul pe m³
+          const price = first.byPiece
+            ? `${formatUnitPrice(first.price)} ${currency}/${first.unit}`
+            : `${formatQty(first.pricePerM3 ?? (sized.volumeM3 > 0 ? Math.round(sized.price / sized.volumeM3) : 0))} ${currency}/m³`
+          return (
+            // card: poza sus, apoi numele cu prețul, dimensiunile și cantitatea
+            <li className={`order-card${selected ? ' is-selected' : ''}${first.comingSoon ? ' is-soon' : ''}`} key={key}>
+              {photo && (
+                <div className="oc-photo">
+                  <img src={photo} width={1080} height={630} alt="" loading="lazy" decoding="async" />
+                </div>
+              )}
+              <div className="oc-body">
+                <div className="oc-head">
+                  <h3>{name}</h3>
+                  {first.comingSoon ? <span className="soon-badge">În curând</span> : <span className="oc-price">{price}</span>}
+                </div>
 
-      {tab === 'standard' ? (
-        <ul className="product-list" role="tabpanel">
-          {standardProducts.map((p) => {
-            const qty = draft.standard[p.id] ?? 0
-            const tooLow = qty > 0 && qty < p.minQty
-            return (
-              <li className={`product-row${qty > 0 ? ' is-selected' : ''}`} key={p.id}>
-                <div className="product-main">
-                  {productPhoto(p.id) && (
-                    <img className="product-thumb" src={productPhoto(p.id)} width={152} height={89} alt="" loading="lazy" decoding="async" />
-                  )}
-                  <div className="product-info">
-                    <strong>
-                      {p.name} <span className="product-size">{p.size} mm</span>
-                    </strong>
-                    <span className="muted">
-                      {formatMoney(p.price)} {currency}/{p.unit} · {formatQty(p.piecesPerPallet)} {p.unit}/palet
-                    </span>
+                {first.comingSoon ? (
+                  // încă nu se produce: doar mărimea, fără câmpuri de completat
+                  <span className="oc-size">{first.size} mm</span>
+                ) : (
+                <>
+
+                {items.length > 1 && (
+                  // mărimi fixe: alegerea schimbă poza, prețul și cantitatea de dedesubt; fiecare își păstrează cantitatea
+                  <div className="oc-sizes" role="radiogroup" aria-label={`${name}: mărimea`}>
+                    {items.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={p.id === first.id}
+                        className={p.id === first.id ? 'is-active' : ''}
+                        onClick={() => setChosen({ ...chosen, [key]: p.id })}
+                      >
+                        {p.group!.label}
+                        {hasQty(p) && <small>{formatUnitQty(draft.standard[p.id], p.unit)}</small>}
+                      </button>
+                    ))}
                   </div>
-                </div>
-                <QtyInput
-                  qty={qty}
-                  piecesPerPallet={p.piecesPerPallet}
-                  unit={draft.qtyUnit}
-                  pieceStep={p.minQty}
-                  pieceLabel={p.unit}
-                  label={`${p.name} ${p.size}`}
-                  invalid={tooLow}
-                  onChange={(pieces) => setQty(p.id, pieces)}
-                />
-                <div className="product-total">
-                  {qty > 0 ? (
-                    `${formatMoney(p.price * qty)} ${currency}`
-                  ) : (
-                    <span className="muted">—</span>
-                  )}
-                </div>
-                {tooLow && (
-                  <p className="field-error">
-                    Cantitatea minimă este {p.minQty} {p.unit}.
-                  </p>
                 )}
-              </li>
-            )
-          })}
-        </ul>
-      ) : (
-        <div role="tabpanel">
-          <CustomItems {...props} />
-        </div>
-      )}
+                <>
+                    {sized.dims ? (
+                      // dimensiunile se pot schimba; prețul și bucățile pe palet se recalculează după volum
+                      <div className={`dims-edit${sized.changed ? ' is-changed' : ''}`}>
+                        {dimFields.map(([dim, label, limits], i) => (
+                          <span className="dims-part" key={dim}>
+                            {i > 0 && <span aria-hidden="true">×</span>}
+                            <DimInput
+                              label={`${first.name}: ${label.toLowerCase()}, în mm (${limits.min}–${limits.max})`}
+                              invalid={!!dimsError}
+                              value={sized.dims![dim]}
+                              onChange={(v) => setDim(first, dim, v)}
+                            />
+                          </span>
+                        ))}
+                        <span className="dims-unit">mm</span>
+                        {sized.changed && (
+                          <button type="button" className="dims-reset" onClick={() => resetDims(first)}>
+                            <RotateCcw size={13} aria-hidden="true" />
+                            Standard {first.size}
+                          </button>
+                        )}
+                      </div>
+                    ) : (
+                      <span className="oc-size">{first.size} mm</span>
+                    )}
 
-      <p className="tab-note muted">Puteți combina produse din catalog și la comandă în aceeași comandă.</p>
+                    {(() => {
+                      const q = quantity(first, dimsError)
+                      return (
+                        <>
+                          <div className="oc-qty">{q.input}</div>
+                          {dimsError && <p className="field-error">{dimsError}</p>}
+                          {q.error && <p className="field-error">{q.error}</p>}
+                        </>
+                      )
+                    })()}
+                </>
+                </>
+                )}
+              </div>
+            </li>
+          )
+        })}
+      </ul>
     </div>
   )
 }

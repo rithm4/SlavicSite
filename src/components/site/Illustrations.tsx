@@ -87,7 +87,7 @@ export function PalletArt() {
 const sampleQuote = computeQuote({
   standard: { laterala: 2000, capat: 2000, fund: 3000 },
   custom: [],
-  qtyUnit: 'piece',
+  qtyUnit: 'm3',
   deliveryMethod: 'pickup',
   deliveryAddress: '',
   date: null,

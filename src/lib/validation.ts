@@ -1,6 +1,7 @@
 import { standardProducts } from '../config/catalog'
 import { fromIsoDate, isFullyBooked, isWorkingDay } from './dates'
-import { validateCustomItem } from './pricing'
+import { formatUnitQty } from './format'
+import { sizedProduct, validateCustomItem, validateDims } from './pricing'
 import type { CompanyProfile } from './backend/types'
 import type { ClientInfo, OrderDraft, Quote } from './types'
 
@@ -45,7 +46,11 @@ export function stepErrors(step: number, draft: OrderDraft, quote: Quote, schedu
     case 0:
       for (const p of standardProducts) {
         const qty = draft.standard[p.id] ?? 0
-        if (qty > 0 && qty < p.minQty) errors.push(`${p.name} ${p.size}: minim ${p.minQty} ${p.unit}.`)
+        if (qty <= 0 || p.comingSoon) continue
+        const sized = sizedProduct(p, draft)
+        const dimsError = sized.changed && sized.dims ? validateDims(sized.dims) : null
+        if (dimsError) errors.push(`${p.name}: ${dimsError}`)
+        else if (qty < p.minQty) errors.push(`${p.name} ${sized.size}: minim ${formatUnitQty(p.minQty, p.unit)}.`)
       }
       draft.custom.forEach((item, i) => {
         const err = validateCustomItem(item)

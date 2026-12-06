@@ -23,6 +23,8 @@ import {
   WebGLRenderer,
 } from 'three'
 import type { Material } from 'three'
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
+import { crate } from '../../src/config/crate'
 import { buildCrate, crateGeometries, steelMaterial } from '../../src/components/site/crate/crateParts'
 import type { CratePart, PartKind } from '../../src/components/site/crate/crateParts'
 import {
@@ -436,6 +438,57 @@ async function inCrate(kind: PartKind, pull: (part: CratePart) => Vector3, seed:
   return shoot(productShot(setup, parts.map((p) => p.mesh), -40, 30, 0.8))
 }
 
+/**
+ * Fundul asamblat, în mărimile din catalog (ex. 400 × 300 mm cu 3 traverse): trei scânduri pe lungime,
+ * bătute cu capse pe traversele de dedesubt. Grosimile sunt cele ale lăditei (scândură 5 mm, traversă 30 × 8).
+ */
+async function assembledBottom(lengthMm: number, widthMm: number, cleats: number, seed: number) {
+  const setup = setupScene(5)
+  const wood = crateWood(seed)
+  const steel = steelMaterial()
+  const mm = 0.01
+  const slatT = crate.slat.thickness * mm
+  const cleatW = crate.cleat.width * mm
+  const cleatH = crate.cleat.height * mm
+  const slats = crate.slat.count
+  const gap = 20 * mm
+  const slatW = (widthMm * mm - gap * (slats - 1)) / slats
+  const length = lengthMm * mm
+  const width = widthMm * mm
+  const box = (x: number, y: number, z: number) => woodUVs(new RoundedBoxGeometry(x, y, z, 2, 0.01))
+  const meshes: Mesh[] = []
+  // traversele: pe lățime, cele de la capete lipite de margine, restul la distanțe egale
+  const span = length - cleatW
+  const cleatX = Array.from({ length: cleats }, (_, i) => -span / 2 + (span * i) / (cleats - 1))
+  for (const x of cleatX) {
+    const mesh = new Mesh(box(width, cleatH, cleatW), wood.board())
+    mesh.rotation.y = Math.PI / 2
+    mesh.position.set(x, cleatH / 2, 0)
+    meshes.push(mesh)
+  }
+  for (let i = 0; i < slats; i++) {
+    const mesh = new Mesh(box(length, slatT, slatW), wood.board())
+    mesh.position.set(0, cleatH + slatT / 2, -width / 2 + slatW / 2 + i * (slatW + gap))
+    // două capse pe scândură, deasupra fiecărei traverse
+    for (const x of cleatX) {
+      for (const z of [-0.27, 0.27]) {
+        const staple = new Mesh(new BoxGeometry(0.1, 0.008, 0.012), steel)
+        staple.position.set(x, slatT / 2 + 0.002, z * slatW)
+        staple.rotation.y = 0.12
+        mesh.add(staple)
+      }
+    }
+    meshes.push(mesh)
+  }
+  meshes.forEach((m) => {
+    m.castShadow = true
+    m.receiveShadow = true
+    setup.scene.add(m)
+  })
+  // privit mai de jos, ca traversele de sub scânduri să se vadă
+  return shoot(productShot(setup, meshes, -36, 20, 0.8))
+}
+
 /** Setul: lădița montată, identică cu cea din primul ecran, cu capse. */
 async function crateSet() {
   const setup = setupScene(6)
@@ -449,6 +502,8 @@ async function products() {
     images: {
       laterala: await inCrate('side', (p) => new Vector3(0, 0.3, p.sz * 0.9), 101),
       capat: await inCrate('end', (p) => new Vector3(p.sx * 1.1, 0.3, 0), 102),
+      'fund-asamblat-30x40': await assembledBottom(400, 300, 3, 107),
+      'fund-asamblat-30x50': await assembledBottom(500, 300, 4, 108),
       fund: await inCrate('slat', () => new Vector3(0, 1.1, 0), 103),
       traversa: await inCrate('cleat', () => new Vector3(0, 0, 2.3), 104),
       montant: await inCrate('post', () => new Vector3(0, 0.9, 0), 105),

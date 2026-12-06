@@ -79,7 +79,7 @@ function sampleOrder(userId: string, profile: CompanyProfile, nextNumber: () => 
   const draft: OrderDraft = {
     standard: spec.standard,
     custom: [],
-    qtyUnit: 'piece',
+    qtyUnit: 'm3',
     deliveryMethod: spec.delivery ? 'delivery' : 'pickup',
     deliveryAddress: spec.delivery ?? '',
     date: workday(spec.inDays),

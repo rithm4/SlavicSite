@@ -2,15 +2,65 @@ import {
   customRules,
   deliveryRules,
   finishes,
+  formatDims,
   palletRules,
   standardProducts,
   volumeDiscounts,
   woodTypes,
 } from '../config/catalog'
+import type { ProductDims, StandardProduct } from '../config/catalog'
 import { vatRate } from '../config/company'
 import type { CustomItem, OrderDraft, Quote, QuoteLine } from './types'
 
 export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100
+
+const volume = (d: ProductDims) => d.lengthMm * d.widthMm * d.thicknessMm
+const sameDims = (a: ProductDims, b: ProductDims) =>
+  a.lengthMm === b.lengthMm && a.widthMm === b.widthMm && a.thicknessMm === b.thicknessMm
+
+/**
+ * Produsul din catalog cu dimensiunile alese de client. La alte dimensiuni prețul urmează volumul
+ * (de două ori mai mult lemn, de două ori prețul), la fel și câte bucăți încap pe un palet.
+ */
+export function sizedProduct(product: StandardProduct, draft: Pick<OrderDraft, 'sizes'>) {
+  const chosen = product.dims ? draft.sizes?.[product.id] : undefined
+  if (!product.dims || !chosen || sameDims(chosen, product.dims)) {
+    const { dims, size, price, piecesPerPallet, volumeM3 } = product
+    return { dims, size, price, piecesPerPallet, volumeM3, changed: false }
+  }
+  const ratio = volume(chosen) / volume(product.dims)
+  return {
+    dims: chosen,
+    size: formatDims(chosen),
+    volumeM3: product.volumeM3 * ratio,
+    // la catalog prețul urmează volumul (același preț pe m³); 4 zecimale, ca la bucățile standard
+    price: ratio > 0 ? Math.round(product.price * ratio * 1e4) / 1e4 : 0,
+    piecesPerPallet: ratio > 0 ? Math.max(1, Math.floor(product.piecesPerPallet / ratio)) : product.piecesPerPallet,
+    changed: true,
+  }
+}
+
+/** Eroarea pentru dimensiunile schimbate ale unui produs din catalog, sau null dacă sunt bune. */
+export function validateDims(d: ProductDims): string | null {
+  const { limitsMm } = customRules
+  const checks: [number, { min: number; max: number }, string][] = [
+    [d.lengthMm, limitsMm.length, 'Lungimea'],
+    [d.widthMm, limitsMm.width, 'Lățimea'],
+    [d.thicknessMm, limitsMm.thickness, 'Grosimea'],
+  ]
+  for (const [value, { min, max }, label] of checks) {
+    if (!Number.isFinite(value) || value < min || value > max) return `${label} trebuie să fie între ${min} și ${max} mm.`
+  }
+  return null
+}
+
+/** Comanda are piese pe dimensiunile clientului (elemente la comandă sau produse cu dimensiuni schimbate). */
+export function hasCustomSizes(draft: OrderDraft): boolean {
+  return (
+    draft.custom.length > 0 ||
+    standardProducts.some((p) => (draft.standard[p.id] ?? 0) > 0 && sizedProduct(p, draft).changed)
+  )
+}
 
 export function customUnitPrice(item: CustomItem): number {
   const wood = woodTypes.find((w) => w.id === item.woodId)
@@ -50,16 +100,19 @@ export function computeQuote(draft: OrderDraft): Quote {
 
   for (const product of standardProducts) {
     const qty = draft.standard[product.id] ?? 0
-    if (qty <= 0) continue
+    // produsele „în curând” nu se pot comanda, chiar dacă au rămas într-o ciornă veche
+    if (qty <= 0 || product.comingSoon) continue
+    const sized = sizedProduct(product, draft)
+    if (sized.changed && sized.dims && validateDims(sized.dims)) continue
     totalPieces += qty
     lines.push({
       description: product.name,
-      details: `${product.size} mm`,
+      details: sized.changed ? `${sized.size} mm, dimensiuni la cerere` : `${sized.size} mm`,
       unit: product.unit,
       qty,
-      unitPrice: product.price,
-      pallets: qty / product.piecesPerPallet,
-      total: round2(product.price * qty),
+      unitPrice: sized.price,
+      pallets: qty / sized.piecesPerPallet,
+      total: round2(sized.price * qty),
     })
   }
 

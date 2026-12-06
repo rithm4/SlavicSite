@@ -15,8 +15,11 @@ function newItem(unit: QtyUnit): CustomItem {
     name: '',
     woodId: woodTypes[0].id,
     ...dims,
-    // În modul paleți pornim de la un palet întreg, altfel de la cantitatea minimă.
-    qty: unit === 'pallet' ? customPiecesPerPallet(dims) : customRules.minQty,
+    // Pornim de la un palet întreg sau de la 1 m³, după unitatea aleasă.
+    qty:
+      unit === 'pallet'
+        ? customPiecesPerPallet(dims)
+        : Math.max(customRules.minQty, Math.round(1e9 / (dims.lengthMm * dims.widthMm * dims.thicknessMm))),
     finishIds: [],
   }
 }
@@ -109,14 +112,13 @@ export function CustomItems({ draft, update }: StepProps) {
               <QtyInput
                 qty={item.qty}
                 piecesPerPallet={perPallet}
+                volumeM3={(item.lengthMm * item.widthMm * item.thicknessMm) / 1e9 || 1}
                 unit={draft.qtyUnit}
-                pieceStep={customRules.minQty}
                 pieceLabel="buc"
                 label={`element ${index + 1}`}
                 onChange={(qty) => patchItem(item.id, { qty })}
               />
-              {/* în paleți, bucățile se văd deja sub cantitate */}
-              {draft.qtyUnit === 'piece' && <small className="muted">≈ {formatQty(perPallet)} buc/palet</small>}
+              <small className="muted">≈ {formatQty(perPallet)} buc/palet</small>
             </div>
 
             <div className="checks">

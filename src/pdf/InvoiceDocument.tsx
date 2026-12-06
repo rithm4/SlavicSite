@@ -3,7 +3,7 @@ import { addDays } from 'date-fns'
 import { deliveryRules } from '../config/catalog'
 import { company, currency, invoiceValidityDays, vatRate } from '../config/company'
 import { formatDateRo, fromIsoDate } from '../lib/dates'
-import { amountInWords, formatMoney, formatPallets, formatQty } from '../lib/format'
+import { amountInWords, formatIban, formatMoney, formatPallets, formatQty, formatUnitPrice } from '../lib/format'
 import type { SavedOrder } from '../lib/types'
 
 // Fontul implicit din PDF nu are diacritice (ș, ț, ă) — folosim Roboto.
@@ -86,7 +86,7 @@ function InvoiceDocument({ order }: { order: SavedOrder }) {
             <Text style={s.bold}>{company.name}</Text>
             <Text>CUI: {company.cui}</Text>
             <Text>Nr. Reg. Com.: {company.regCom}</Text>
-            <Text>IBAN: {company.bank.iban}</Text>
+            <Text>IBAN: {formatIban(company.bank.iban)}</Text>
             <Text>
               {company.bank.name}, SWIFT {company.bank.code}
             </Text>
@@ -126,7 +126,7 @@ function InvoiceDocument({ order }: { order: SavedOrder }) {
             <Text style={s.cUm}>{line.unit}</Text>
             <Text style={s.cQty}>{formatQty(line.qty)}</Text>
             <Text style={s.cPal}>{formatPalletCount(line.pallets)}</Text>
-            <Text style={s.cPrice}>{formatMoney(line.unitPrice)}</Text>
+            <Text style={s.cPrice}>{formatUnitPrice(line.unitPrice)}</Text>
             <Text style={s.cTotal}>{formatMoney(line.total)}</Text>
           </View>
         ))}
@@ -177,7 +177,7 @@ function InvoiceDocument({ order }: { order: SavedOrder }) {
           {[
             ['Beneficiar', company.name],
             ['CUI', company.cui],
-            ['IBAN', company.bank.iban],
+            ['IBAN', formatIban(company.bank.iban)],
             ['Banca', `${company.bank.name}, SWIFT ${company.bank.code}`],
             ['Suma', `${formatMoney(quote.total)} ${currency}`],
             ['Detalii plată', purpose],

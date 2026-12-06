@@ -1,5 +1,6 @@
 import { addDays, addMonths, format, isWeekend, parseISO, startOfDay } from 'date-fns'
 import { calendarRules, holidays } from '../config/calendar'
+import { hasCustomSizes } from './pricing'
 import type { OrderDraft } from './types'
 
 export const toIsoDate = (d: Date) => format(d, 'yyyy-MM-dd')
@@ -12,7 +13,7 @@ export function isWorkingDay(d: Date): boolean {
 /** Numărul de zile lucrătoare necesare pentru comanda curentă. */
 export function leadDaysFor(draft: OrderDraft, totalPieces: number): number {
   let days = calendarRules.baseLeadDays
-  if (draft.custom.length > 0) days += calendarRules.customLeadDays
+  if (hasCustomSizes(draft)) days += calendarRules.customLeadDays
   if (totalPieces >= calendarRules.largeOrderPieces) days += calendarRules.largeOrderLeadDays
   return days
 }

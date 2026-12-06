@@ -1,7 +1,7 @@
 import { deliveryRules } from '../config/catalog'
 import { currency } from '../config/company'
 import { formatDateRo, fromIsoDate } from '../lib/dates'
-import { approxPallets, formatMoney, formatPallets, formatQty } from '../lib/format'
+import { approxPallets, formatMoney, formatPallets, formatUnitPrice, formatUnitQty } from '../lib/format'
 import { QuoteTotals } from './QuoteSummary'
 import type { StepProps } from './stepProps'
 
@@ -32,13 +32,13 @@ export function ReviewStep({ draft, quote }: StepProps) {
                 <small className="muted">{l.details}</small>
               </td>
               <td className="num" data-label="Cantitate">
-                {formatQty(l.qty)} {l.unit}
+                {formatUnitQty(l.qty, l.unit)}
               </td>
               <td className="num" data-label="Paleți">
                 {approxPallets(l.pallets)}
               </td>
               <td className="num" data-label={`Preț, ${currency}`}>
-                {formatMoney(l.unitPrice)}
+                {formatUnitPrice(l.unitPrice)}
               </td>
               <td className="num strong" data-label={`Suma, ${currency}`}>
                 {formatMoney(l.total)}
