@@ -1,9 +1,10 @@
-import { ArrowRight, ArrowUpRight, FileText, Layers, Stamp, Trees } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, FileText, Layers, Trees } from 'lucide-react'
 import { useRef } from 'react'
 import type { ComponentType } from 'react'
 import { standardProducts, woodTypes } from '../config/catalog'
 import { crate, crateElements } from '../config/crate'
 import { currency } from '../config/company'
+import { CalendarCard } from '../components/site/CalendarCard'
 import { Carousel } from '../components/site/Carousel'
 import { CrateAssembly } from '../components/site/crate/CrateAssembly'
 import { DimensionsArt, InvoiceArt, PalletArt, SetArt } from '../components/site/Illustrations'
@@ -16,7 +17,6 @@ import { href, orderHref } from '../lib/useRoute'
 
 const elementCount = Object.values(crateElements).reduce((n, e) => n + e.count, 0)
 
-// ISPM 15 e deja în cardurile de sus; aici, ce nu apare acolo
 const advantages: { art: ComponentType; title: string; text: string }[] = [
   {
     art: DimensionsArt,
@@ -108,15 +108,7 @@ export function HomePage() {
                 {/* patru carduri cu repere: iconiță sus, jos titlul și o frază care spune ce înseamnă */}
                 <ul className="hero-cards">
                   <li>
-                    <div className="hc-card is-accent">
-                      <span className="hc-icon" aria-hidden="true">
-                        <Stamp size={20} />
-                      </span>
-                      <span className="hc-text">
-                        <strong>ISPM 15</strong>
-                        <span>Tratament termic și marcaj, la cerere</span>
-                      </span>
-                    </div>
+                    <CalendarCard />
                   </li>
                   <li>
                     <a className="hc-card" href={href('produse')}>
