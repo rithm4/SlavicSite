@@ -105,8 +105,9 @@ const product = ({ pricePerM3, price, ...p }: ProductInput): StandardProduct => 
 /** Produsele din cod (cele de până la prima salvare din admin); din ele se iau construcția, poza și volumul. */
 const baseProducts: StandardProduct[] = [
   // dimensiunile reale ale elementelor (lădița 3D din primul ecran are alte cote, din config/crate.ts)
-  product({ id: 'laterala', name: 'Laterală lungă', dims: dims(495, 90, 4), unit: 'buc', pricePerM3: 275, minQty: 100, piecesPerPallet: 6000, perCrate: side.count }),
-  product({ id: 'capat', name: 'Laterală scurtă', dims: dims(285, 90, 4), unit: 'buc', pricePerM3: 275, minQty: 100, piecesPerPallet: 9000, perCrate: end.count }),
+  // lateralele: lățimea se alege dintre cele fixe (lista se schimbă din admin)
+  product({ id: 'laterala', name: 'Laterală lungă', dims: dims(495, 90, 4), unit: 'buc', pricePerM3: 275, minQty: 100, piecesPerPallet: 6000, perCrate: side.count, widthOptions: [90, 80, 70] }),
+  product({ id: 'capat', name: 'Laterală scurtă', dims: dims(285, 90, 4), unit: 'buc', pricePerM3: 275, minQty: 100, piecesPerPallet: 9000, perCrate: end.count, widthOptions: [90, 80, 70] }),
   assembledBottom(400, 300, 3, 0.125),
   assembledBottom(500, 300, 4, 0.145),
   product({ id: 'fund', name: 'Scândură de fund', dims: dims(495, 95, 2.5), unit: 'buc', pricePerM3: 295, minQty: 100, piecesPerPallet: 2500, perCrate: slat.count }),
@@ -149,7 +150,7 @@ export interface ProductSetting {
   status: ProductStatus
   /** Adăugat din admin (fără construcție din cod: o scândură simplă, cu dimensiunile date). */
   custom?: boolean
-  /** Lățimile la alegere (mm); goală = clientul scrie lățimea, între limitele permise. */
+  /** Lățimile la alegere (mm); goală = clientul scrie lățimea, între limitele permise; lipsă = cele din cod. */
   widthOptions?: number[]
 }
 
@@ -209,7 +210,8 @@ function buildProduct(s: ProductSetting): StandardProduct | null {
     perCrate: s.perCrate || undefined,
     contents: s.contents || undefined,
     comingSoon: s.status === 'curand' || undefined,
-    widthOptions: productDims ? widthChoices(s.widthOptions, productDims.widthMm) : undefined,
+    // fără listă salvată (setări de dinainte), rămâne cea din cod; listă goală = lățime liberă
+    widthOptions: productDims ? widthChoices(s.widthOptions ?? base?.widthOptions, productDims.widthMm) : undefined,
   } as StandardProduct
 }
 

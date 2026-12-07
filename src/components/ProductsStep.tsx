@@ -1,5 +1,5 @@
-import { RotateCcw } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { Check, ChevronDown, RotateCcw } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { customRules, formatMm, standardProducts } from '../config/catalog'
 import type { ProductDims, StandardProduct } from '../config/catalog'
 import { currency } from '../config/company'
@@ -46,6 +46,75 @@ function DimInput({ label, invalid, value, onChange }: { label: string; invalid:
       }}
       onBlur={() => setTyping(null)}
     />
+  )
+}
+
+/** Lățimea aleasă dintr-o listă fixă (setată în admin), cu lista în stilul site-ului, nu cea a sistemului. */
+function WidthPicker({ label, invalid, value, options, onChange }: { label: string; invalid: boolean; value: number; options: number[]; onChange: (mm: number) => void }) {
+  const [open, setOpen] = useState(false)
+  const [hover, setHover] = useState(0)
+  const root = useRef<HTMLSpanElement>(null)
+  const button = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const close = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', close)
+    return () => document.removeEventListener('pointerdown', close)
+  }, [open])
+  const show = () => {
+    setHover(Math.max(0, options.indexOf(value)))
+    setOpen(true)
+  }
+  const pick = (mm: number) => {
+    onChange(mm)
+    setOpen(false)
+    button.current?.focus()
+  }
+  return (
+    <span className="width-picker" ref={root}>
+      <button
+        ref={button}
+        type="button"
+        aria-label={label}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-invalid={invalid || !options.includes(value)}
+        onClick={() => (open ? setOpen(false) : show())}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault()
+            if (!open) return show()
+            const step = e.key === 'ArrowDown' ? 1 : -1
+            setHover((h) => (h + step + options.length) % options.length)
+          } else if (open && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault()
+            pick(options[hover])
+          } else if (e.key === 'Escape') setOpen(false)
+        }}
+      >
+        {formatMm(value)}
+        <ChevronDown size={14} aria-hidden="true" />
+      </button>
+      {open && (
+        <ul role="listbox" aria-label={label}>
+          {options.map((mm, i) => (
+            <li
+              key={mm}
+              role="option"
+              aria-selected={mm === value}
+              className={i === hover ? 'is-hover' : undefined}
+              onPointerEnter={() => setHover(i)}
+              onClick={() => pick(mm)}
+            >
+              {formatMm(mm)} mm
+              {mm === value && <Check size={14} aria-hidden="true" />}
+            </li>
+          ))}
+        </ul>
+      )}
+    </span>
   )
 }
 
@@ -187,19 +256,13 @@ export function ProductsStep({ draft, update }: StepProps) {
                             {i > 0 && <span aria-hidden="true">×</span>}
                             {dim === 'widthMm' && first.widthOptions ? (
                               // lățimea se alege dintre cele setate în admin
-                              <select
-                                aria-label={`${first.name}: lățimea, în mm`}
-                                aria-invalid={!!dimsError}
+<WidthPicker
+                                label={`${first.name}: lățimea, în mm`}
+                                invalid={!!dimsError}
                                 value={sized.dims!.widthMm}
-                                onChange={(e) => setDim(first, 'widthMm', Number(e.target.value))}
-                              >
-                                {!first.widthOptions.includes(sized.dims!.widthMm) && <option value={sized.dims!.widthMm}>{formatMm(sized.dims!.widthMm)}</option>}
-                                {first.widthOptions.map((w) => (
-                                  <option key={w} value={w}>
-                                    {formatMm(w)}
-                                  </option>
-                                ))}
-                              </select>
+                                options={first.widthOptions}
+                                onChange={(mm) => setDim(first, 'widthMm', mm)}
+                              />
                             ) : (
                               <DimInput
                                 label={`${first.name}: ${label.toLowerCase()}, în mm (${limits.min}–${limits.max})`}

@@ -1686,18 +1686,105 @@ textarea {
   font-size: 1.45rem;
 }
 
-/* lățimea aleasă dintr-o listă (setată în admin), cu aceeași mărime ca celelalte câmpuri */
-.dims-edit select {
-  width: auto;
-  min-width: 64px;
-  height: 32px;
-  padding: 0 22px 0 8px;
-  border-color: var(--border-strong);
-  border-radius: 8px;
-  font-variant-numeric: tabular-nums;
-  background-position: right 6px center;
+/* lățimea aleasă dintr-o listă (setată în admin), în stilul câmpurilor de alături */
+.width-picker {
+  position: relative;
+  display: inline-flex;
 }
 
-.dims-edit select[aria-invalid='true'] {
+.width-picker > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 70px;
+  height: 32px;
+  padding: 0 8px 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.width-picker > button svg {
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+
+.width-picker > button[aria-expanded='true'] {
+  border-color: var(--text);
+  box-shadow: var(--ring);
+}
+
+.width-picker > button[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.width-picker > button[aria-invalid='true'] {
   border-color: var(--danger);
+}
+
+.width-picker > button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.width-picker ul {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 50%;
+  min-width: 112px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  transform: translateX(-50%);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--border), 0 12px 32px rgba(26, 24, 20, 0.14);
+  animation: width-pop 0.14s ease-out;
+}
+
+.width-picker li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.width-picker li.is-hover {
+  background: var(--sand);
+}
+
+.width-picker li[aria-selected='true'] {
+  font-weight: 600;
+}
+
+@keyframes width-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .width-picker ul {
+    animation: none;
+  }
+}
+
+/* cât e deschisă lista de lățimi, cardul nu o taie și stă deasupra celor de dedesubt */
+.order-card:has(.width-picker ul) {
+  position: relative;
+  z-index: 5;
+  overflow: visible;
 }

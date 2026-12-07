@@ -133,7 +133,7 @@ export function ProductsSettings({ s, set }: SectionProps) {
                           <MmOptions
                             label="Lățimi la alegere pentru client"
                             value={p.widthOptions ?? []}
-                            onChange={(list) => update(i, { widthOptions: list.length ? list : undefined })}
+                            onChange={(list) => update(i, { widthOptions: list })}
                             hint={
                               (p.widthOptions?.length ?? 0) > 0
                                 ? `Clientul alege lățimea din listă; lățimea standard (${String(p.dims.widthMm).replace('.', ',')} mm) e mereu inclusă.`
