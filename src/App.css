@@ -290,6 +290,21 @@ input[type='radio']:focus-visible {
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
 }
 
+/* „Înapoi”: doar săgeata, pătrat */
+.actions .btn-back {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 47px;
+  height: 47px;
+  padding: 0;
+}
+
+/* textul butoanelor din bară rămâne pe un rând */
+.actions .btn {
+  white-space: nowrap;
+}
+
 .actions-total {
   margin-left: auto;
   display: flex;
@@ -307,8 +322,9 @@ input[type='radio']:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 480px) {
-  .actions .btn {
+/* pe telefon: totalul pe un rând, dedesubt săgeata și butonul principal pe tot restul rândului */
+@media (max-width: 640px) {
+  .actions .btn:not(.btn-back) {
     flex: 1;
     padding-inline: 12px;
   }

@@ -1,25 +1,30 @@
 // Datele firmei — apar pe factura proformă (PDF), în subsol și pe pagina de contacte.
-// ATENȚIE: date de test, de înlocuit cu cele reale.
+// Datele fiscale și conturile sunt cele de pe facturile firmei; programul de lucru e încă provizoriu.
 export const company = {
   name: 'EUROVYPCUC S.R.L.',
   /** codul fiscal; cu „RO” în față dacă firma e plătitoare de TVA */
-  cui: 'RO00000000',
+  cui: 'RO32447393',
   /** numărul de înregistrare la Registrul Comerțului */
-  regCom: 'J00/0000/0000',
-  // adresa reală a firmei (codul poștal se poate adăuga înainte de „Satu Mare”)
-  address: 'Str. Depozitelor nr. 58, Satu Mare, România',
-  phone: '+40 700 000 000',
-  email: 'comenzi@exemplu.ro',
+  regCom: 'J24/954/2013',
+  /** Sediul social: pe factură și în politica de confidențialitate. */
+  legalAddress: ['Loc. Tisa, str. Principală nr. 96, com. Bocicoiu Mare', 'jud. Maramureș, România'],
+  /** Punctul de lucru (de aici se ridică marfa): pe site și pe hartă. */
+  address: 'Str. Șoimoșeni nr. 32, Satu Mare, România',
+  /** Punctul de lucru, cum e scris în declarația de conformitate. */
+  workplace: 'str. Șoimoșeni, nr. 32, localitatea Satu Mare, județul Satu Mare',
+  phone: '+40 734 291 813',
+  email: 'eurovypcuc@yahoo.com',
+  /** Contul pentru plăți: pe factura proformă, pe pagina de contacte și în subsol. */
   bank: {
-    name: 'Banca Exemplu S.A.',
+    name: 'Banca Comercială Română',
     /** cod SWIFT/BIC */
-    code: 'EXMPROBU',
-    iban: 'RO00EXMP0000000000000000',
+    code: 'RNCBROBU',
+    iban: 'RO59RNCB0857168451560010',
   },
-  /** cine semnează proforma */
-  director: 'Nume Prenume',
+  /** Regimul de TVA, scris pe factură. */
+  vatNote: 'TVA la încasare',
   /** Ce arată harta de pe pagina de contacte. */
-  mapQuery: 'Strada Depozitelor 58, Satu Mare, România',
+  mapQuery: 'Strada Șoimoșeni 32, Satu Mare, România',
   mapZoom: 16,
   /** Programul de lucru (provizoriu, de înlocuit cu cel real). */
   hours: [

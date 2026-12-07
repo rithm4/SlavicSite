@@ -1,36 +1,10 @@
-import { currency, vatRate } from '../config/company'
-import { approxPallets, formatMoney, formatPallets, formatUnitQty } from '../lib/format'
+import { currency } from '../config/company'
+import { approxPallets, formatMoney, formatUnitQty } from '../lib/format'
 import type { Quote } from '../lib/types'
 
 export function QuoteTotals({ quote }: { quote: Quote }) {
   return (
     <dl className="totals">
-      {quote.totalPallets > 0 && (
-        <div>
-          <dt>Volum estimat</dt>
-          <dd>{formatPallets(quote.totalPallets)}</dd>
-        </div>
-      )}
-      <div>
-        <dt>Total produse</dt>
-        <dd>{formatMoney(quote.productsSubtotal)}</dd>
-      </div>
-      {quote.discount > 0 && (
-        <div className="discount">
-          <dt>Reducere volum {Math.round(quote.discountPct * 100)}%</dt>
-          <dd>−{formatMoney(quote.discount)}</dd>
-        </div>
-      )}
-      {quote.deliveryFee > 0 && (
-        <div>
-          <dt>Livrare</dt>
-          <dd>{formatMoney(quote.deliveryFee)}</dd>
-        </div>
-      )}
-      <div>
-        <dt>TVA {Math.round(vatRate * 100)}%</dt>
-        <dd>{formatMoney(quote.vat)}</dd>
-      </div>
       <div className="grand">
         <dt>Total de plată</dt>
         <dd>

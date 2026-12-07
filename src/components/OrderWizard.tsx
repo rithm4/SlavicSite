@@ -387,9 +387,9 @@ export function OrderWizard() {
 
           <div className="actions">
             {step > 0 && (
-              <button type="button" className="btn secondary btn-icon" onClick={() => showStep(step - 1)}>
+              // doar săgeata: lasă loc butonului principal pe un singur rând
+              <button type="button" className="btn secondary btn-back" aria-label="Înapoi" title="Înapoi" onClick={() => showStep(step - 1)}>
                 <ArrowLeft size={18} aria-hidden="true" />
-                Înapoi
               </button>
             )}
             <div className="actions-total">

@@ -20,7 +20,7 @@ export function PrivacyPage() {
 
             <h2>Cine prelucrează datele</h2>
             <p>
-              Operatorul datelor este {company.name}, CUI {company.cui}, {company.address}. Pentru orice întrebare
+              Operatorul datelor este {company.name}, CUI {company.cui}, cu sediul în {company.legalAddress.join(', ')}. Pentru orice întrebare
               despre datele dumneavoastră ne puteți scrie la {company.email}.
             </p>
 

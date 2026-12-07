@@ -8,8 +8,8 @@ export function ClientStep({ draft, update, showErrors, fromAccount = false }: S
   const errors = showErrors ? clientErrors(c) : {}
   const set = (patch: Partial<ClientInfo>) => update({ client: { ...c, ...patch } })
 
-  const text = (key: keyof ClientInfo, label: string, props: InputHTMLAttributes<HTMLInputElement> = {}) => (
-    <label className="field">
+  const text = (key: keyof ClientInfo, label: string, props: InputHTMLAttributes<HTMLInputElement> = {}, wide = false) => (
+    <label className={`field${wide ? ' span-2' : ''}`}>
       <span>{label}</span>
       <input
         type="text"
@@ -39,13 +39,13 @@ export function ClientStep({ draft, update, showErrors, fromAccount = false }: S
       </header>
 
       <div className="grid">
-        {text('name', 'Denumirea firmei *', { autoComplete: 'organization' })}
+        {/* denumirea și adresa sus, pe toată lățimea */}
+        {text('name', 'Denumirea firmei *', { autoComplete: 'organization' }, true)}
+        {text('address', 'Adresa juridică', { autoComplete: 'street-address' }, true)}
         {text('cui', 'CUI (cod fiscal) *', { placeholder: 'ex. RO12345678', maxLength: 12 })}
-        {text('regCom', 'Nr. Reg. Com.', { placeholder: 'ex. J40/1234/2020' })}
         {text('contactPerson', 'Persoană de contact', { autoComplete: 'name' })}
         {text('phone', 'Telefon *', { type: 'tel', autoComplete: 'tel' })}
         {text('email', 'Email *', { type: 'email', autoComplete: 'email' })}
-        {text('address', 'Adresa juridică', { autoComplete: 'street-address' })}
         <label className="field span-2">
           <span>Mențiuni</span>
           <textarea rows={3} value={c.notes} onChange={(e) => set({ notes: e.target.value })} />

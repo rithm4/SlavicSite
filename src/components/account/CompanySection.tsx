@@ -47,7 +47,13 @@ export function CompanySection() {
       </header>
       <form className="cab-form" onSubmit={(e) => void submit(e)} noValidate>
         <div className="grid">
-          <Field label="Denumirea firmei *" value={form.name} error={errors.name} onChange={(e) => set({ name: e.target.value })} />
+          <Field label="Denumirea firmei *" className="span-2" value={form.name} error={errors.name} onChange={(e) => set({ name: e.target.value })} />
+          <Field
+            label="Adresa juridică"
+            className="span-2"
+            value={form.address}
+            onChange={(e) => set({ address: e.target.value })}
+          />
           <Field
             label="CUI (cod fiscal) *"
             placeholder="ex. RO12345678"
@@ -56,12 +62,6 @@ export function CompanySection() {
             value={form.cui}
             error={errors.cui}
             onChange={(e) => set({ cui: e.target.value })}
-          />
-          <Field
-            label="Nr. Reg. Com."
-            placeholder="ex. J40/1234/2020"
-            value={form.regCom}
-            onChange={(e) => set({ regCom: e.target.value })}
           />
           <Field
             label="Persoană de contact"
@@ -81,12 +81,6 @@ export function CompanySection() {
             value={form.email}
             error={errors.email}
             onChange={(e) => set({ email: e.target.value })}
-          />
-          <Field
-            label="Adresa juridică"
-            className="span-2"
-            value={form.address}
-            onChange={(e) => set({ address: e.target.value })}
           />
         </div>
         {message && <Notice kind={message.kind}>{message.text}</Notice>}

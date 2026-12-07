@@ -1,5 +1,5 @@
 import { RotateCcw } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { customRules, formatMm, standardProducts } from '../config/catalog'
 import type { ProductDims, StandardProduct } from '../config/catalog'
 import { currency } from '../config/company'
@@ -56,28 +56,40 @@ export function ProductsStep({ draft, update }: StepProps) {
   // la cardurile cu mai multe mărimi: mărimea aleasă (poza și cantitatea afișate sunt ale ei)
   const [chosen, setChosen] = useState<Record<string, string>>({})
 
+  // Cantitatea se scrie în m³. Când se schimbă dimensiunile, rămân m³ scriși și se recalculează bucățile
+  // (nu invers). Volumul de pornire se ține minte cât timp se scrie, ca valorile intermediare (ex. „6” din „600”)
+  // să nu strice calculul.
+  const m3Basis = useRef<Record<string, number>>({})
+
   const setQty = (id: string, qty: number) => {
+    delete m3Basis.current[id]
     const standard = { ...draft.standard }
     if (qty > 0) standard[id] = qty
     else delete standard[id]
     update({ standard })
   }
 
+  /** Noile dimensiuni (sau cele standard), cu bucățile recalculate ca să rămână aceiași m³. */
+  const applySizes = (p: StandardProduct, dims: ProductDims | null) => {
+    const sizes = { ...draft.sizes }
+    if (dims) sizes[p.id] = dims
+    else delete sizes[p.id]
+    const qty = draft.standard[p.id] ?? 0
+    if (qty <= 0 || p.byPiece) return update({ sizes })
+    const basis = (m3Basis.current[p.id] ??= qty * sizedProduct(p, draft).volumeM3)
+    const volume = sizedProduct(p, { sizes }).volumeM3
+    if (!(volume > 0)) return update({ sizes })
+    update({ sizes, standard: { ...draft.standard, [p.id]: Math.max(1, Math.round(basis / volume)) } })
+  }
+
   // dimensiunile schimbate se păstrează doar cât diferă de cele standard
   const setDim = (p: StandardProduct, key: keyof ProductDims, value: number) => {
     if (!p.dims) return
     const next = { ...(draft.sizes?.[p.id] ?? p.dims), [key]: value }
-    const sizes = { ...draft.sizes }
     const same = (Object.keys(p.dims) as (keyof ProductDims)[]).every((k) => next[k] === p.dims![k])
-    if (same) delete sizes[p.id]
-    else sizes[p.id] = next
-    update({ sizes })
+    applySizes(p, same ? null : next)
   }
-  const resetDims = (p: StandardProduct) => {
-    const sizes = { ...draft.sizes }
-    delete sizes[p.id]
-    update({ sizes })
-  }
+  const resetDims = (p: StandardProduct) => applySizes(p, null)
 
   const { limitsMm } = customRules
   const dimFields: [keyof ProductDims, string, { min: number; max: number }][] = [

@@ -6,7 +6,6 @@ import { QuoteTotals } from './QuoteSummary'
 import type { StepProps } from './stepProps'
 
 export function ReviewStep({ draft, quote }: StepProps) {
-  const c = draft.client
   return (
     <div className="step">
       <header className="step-head">
@@ -61,16 +60,6 @@ export function ReviewStep({ draft, quote }: StepProps) {
                 {deliveryRules.fee === null && <small className="muted"> · costul livrării se stabilește separat</small>}
               </>
             )}
-          </p>
-        </div>
-        <div>
-          <h3>Cumpărător</h3>
-          <p>
-            {c.name}, CUI {c.cui}
-            {c.regCom && <>, {c.regCom}</>}
-            <br />
-            {c.contactPerson && <>{c.contactPerson} · </>}
-            {c.phone} · {c.email}
           </p>
         </div>
       </div>

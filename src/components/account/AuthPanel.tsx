@@ -126,10 +126,18 @@ export function AuthPanel({ admin = false }: { admin?: boolean }) {
           <div className="grid">
             <Field
               label="Denumirea firmei *"
+              className="span-2"
               autoComplete="organization"
               value={profile.name}
               error={err('name')}
               onChange={(e) => setP({ name: e.target.value })}
+            />
+            <Field
+              label="Adresa juridică"
+              className="span-2"
+              autoComplete="street-address"
+              value={profile.address}
+              onChange={(e) => setP({ address: e.target.value })}
             />
             <Field
               label="CUI (cod fiscal) *"
@@ -138,12 +146,6 @@ export function AuthPanel({ admin = false }: { admin?: boolean }) {
               value={profile.cui}
               error={err('cui')}
               onChange={(e) => setP({ cui: e.target.value })}
-            />
-            <Field
-              label="Nr. Reg. Com."
-              placeholder="ex. J40/1234/2020"
-              value={profile.regCom}
-              onChange={(e) => setP({ regCom: e.target.value })}
             />
             <Field
               label="Persoană de contact"
@@ -158,12 +160,6 @@ export function AuthPanel({ admin = false }: { admin?: boolean }) {
               value={profile.phone}
               error={err('phone')}
               onChange={(e) => setP({ phone: e.target.value })}
-            />
-            <Field
-              label="Adresa juridică"
-              autoComplete="street-address"
-              value={profile.address}
-              onChange={(e) => setP({ address: e.target.value })}
             />
           </div>
         )}
