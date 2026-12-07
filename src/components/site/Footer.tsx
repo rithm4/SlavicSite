@@ -1,5 +1,6 @@
 import { Landmark, Mail, MapPin, Phone } from 'lucide-react'
-import { company } from '../../config/company'
+import { company, currency } from '../../config/company'
+import { t } from '../../config/texts'
 import { href, navItems } from '../../lib/useRoute'
 import { Logo } from './Logo'
 
@@ -9,13 +10,11 @@ export function Footer() {
       <div className="container footer-grid">
         <div>
           <Logo light />
-          <p className="footer-lead">
-            Elemente din lemn pentru lădițe și ambalaje, pentru producători, exportatori și fabrici din România.
-          </p>
+          <p className="footer-lead">{t('subsol.text')}</p>
         </div>
 
         <div>
-          <h2 className="footer-title">Navigare</h2>
+          <h2 className="footer-title">{t('subsol.navigare')}</h2>
           <ul>
             {navItems.map((item) => (
               <li key={item.route}>
@@ -23,16 +22,16 @@ export function Footer() {
               </li>
             ))}
             <li>
-              <a href={href('comanda')}>Comandă online</a>
+              <a href={href('comanda')}>{t('subsol.comanda')}</a>
             </li>
             <li>
-              <a href={href('cont')}>Contul firmei</a>
+              <a href={href('cont')}>{t('subsol.cont')}</a>
             </li>
           </ul>
         </div>
 
         <div>
-          <h2 className="footer-title">Contacte</h2>
+          <h2 className="footer-title">{t('subsol.contacte')}</h2>
           <ul className="icon-list">
             <li>
               <Phone size={16} aria-hidden="true" />
@@ -50,7 +49,7 @@ export function Footer() {
         </div>
 
         <div>
-          <h2 className="footer-title">Date firmă</h2>
+          <h2 className="footer-title">{t('subsol.firma')}</h2>
           <ul className="icon-list">
             <li>
               <Landmark size={16} aria-hidden="true" />
@@ -73,8 +72,8 @@ export function Footer() {
           © {new Date().getFullYear()} {company.name}
         </span>
         <span className="footer-legal">
-          <a href={href('confidentialitate')}>Politica de confidențialitate</a>
-          <span>Prețurile de pe site sunt în EUR, fără TVA.</span>
+          <a href={href('confidentialitate')}>{t('subsol.confidentialitate')}</a>
+          <span>{t('subsol.preturi', { moneda: currency })}</span>
         </span>
       </div>
     </footer>

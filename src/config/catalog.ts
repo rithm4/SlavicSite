@@ -40,6 +40,8 @@ export interface StandardProduct {
   byPiece?: boolean
   /** Încă nu se produce: apare cu „În curând”, fără preț, și nu se poate comanda. */
   comingSoon?: boolean
+  /** Lățimile (mm) dintre care alege clientul, de la mare la mic; fără ele, lățimea se scrie liber. */
+  widthOptions?: number[]
 }
 
 const dims = (length: number, width: number, thickness: number): ProductDims => ({
@@ -54,7 +56,7 @@ export const formatDims = (d: ProductDims) => `${formatMm(d.lengthMm)} × ${form
 const { side, end, slat, cleat, post } = crateElements
 
 /** Lădița reală, în mm (cea 3D din primul ecran are alte cote, din config/crate.ts). */
-export const crateSize = { length: 500, width: 300, height: 120 }
+export const crateSize = { length: 500, width: 300, height: 120 }  // se poate schimba din admin
 
 const m3 = (d: ProductDims, count = 1) => (d.lengthMm * d.widthMm * d.thicknessMm * count) / 1e9
 
@@ -100,7 +102,8 @@ const product = ({ pricePerM3, price, ...p }: ProductInput): StandardProduct => 
   return { ...p, size: formatDims(p.dims), volumeM3, pricePerM3, price: pricePerM3 !== undefined ? piecePrice(pricePerM3, volumeM3) : price! }
 }
 
-export const standardProducts: StandardProduct[] = [
+/** Produsele din cod (cele de până la prima salvare din admin); din ele se iau construcția, poza și volumul. */
+const baseProducts: StandardProduct[] = [
   // dimensiunile reale ale elementelor (lădița 3D din primul ecran are alte cote, din config/crate.ts)
   product({ id: 'laterala', name: 'Laterală lungă', dims: dims(495, 90, 4), unit: 'buc', pricePerM3: 275, minQty: 100, piecesPerPallet: 6000, perCrate: side.count }),
   product({ id: 'capat', name: 'Laterală scurtă', dims: dims(285, 90, 4), unit: 'buc', pricePerM3: 275, minQty: 100, piecesPerPallet: 9000, perCrate: end.count }),
@@ -123,6 +126,98 @@ export const standardProducts: StandardProduct[] = [
     contents: `${side.count} laterale lungi, ${end.count} laterale scurte, ${slat.count} scânduri de fund, ${cleat.count} traverse, ${post.count} montanți`,
   },
 ]
+
+/** Produsele de pe site: cele din cod sau, după ce adminul le schimbă, cele din setări (setProducts). */
+export const standardProducts: StandardProduct[] = [...baseProducts]
+
+export type ProductStatus = 'activ' | 'curand' | 'ascuns'
+
+/** Un produs, cum îl editează adminul (Setări → Produse). */
+export interface ProductSetting {
+  id: string
+  name: string
+  /** Dimensiunile; lipsesc la produsele cu mărime fixă (fundurile asamblate, setul). */
+  dims?: ProductDims
+  /** Pe ce e prețul: pe m³ (prețul bucății se calculează) sau pe unitate (bucată, set). */
+  priceMode: 'm3' | 'buc'
+  price: number
+  minQty: number
+  piecesPerPallet: number
+  /** Câte bucăți intră într-o lădiță (doar informativ, pe card). */
+  perCrate?: number
+  contents?: string
+  status: ProductStatus
+  /** Adăugat din admin (fără construcție din cod: o scândură simplă, cu dimensiunile date). */
+  custom?: boolean
+  /** Lățimile la alegere (mm); goală = clientul scrie lățimea, între limitele permise. */
+  widthOptions?: number[]
+}
+
+/** Lățimile la alegere, de la mare la mic, fără dubluri; lățimea standard e mereu printre ele. */
+export function widthChoices(options: number[] | undefined, standard?: number): number[] | undefined {
+  const list = (options ?? []).filter((n) => Number.isFinite(n) && n > 0)
+  if (list.length === 0) return undefined
+  return [...new Set(standard ? [...list, standard] : list)].sort((a, b) => b - a)
+}
+
+export function productSettingOf(p: StandardProduct): ProductSetting {
+  return {
+    id: p.id,
+    name: p.name,
+    dims: p.dims ? { ...p.dims } : undefined,
+    priceMode: p.pricePerM3 !== undefined ? 'm3' : 'buc',
+    price: p.pricePerM3 ?? p.price,
+    minQty: p.minQty,
+    piecesPerPallet: p.piecesPerPallet,
+    perCrate: p.perCrate,
+    contents: p.contents,
+    status: p.comingSoon ? 'curand' : 'activ',
+    custom: !baseProducts.some((b) => b.id === p.id) || undefined,
+    widthOptions: p.widthOptions ? [...p.widthOptions] : undefined,
+  }
+}
+
+export const defaultProductSettings = () => baseProducts.map(productSettingOf)
+
+/** Produsele din cod, după id: din ele vin grupul, unitatea și forma (ex. montantul e un triunghi). */
+export const baseProduct = (id: string) => baseProducts.find((b) => b.id === id)
+
+function buildProduct(s: ProductSetting): StandardProduct | null {
+  if (s.status === 'ascuns') return null
+  const base = baseProduct(s.id)
+  // montantul are secțiune triunghiulară: lemnul e jumătate din cutia L × l × g
+  const shape = base?.dims ? base.volumeM3 / m3(base.dims) : 1
+  const productDims = base ? (base.dims ? (s.dims ?? base.dims) : undefined) : s.dims
+  const volumeM3 = productDims ? m3(productDims) * shape : (base?.volumeM3 ?? 0)
+  const size = productDims
+    ? formatDims(productDims)
+    : s.id === 'set-lada'
+      ? `${crateSize.length} × ${crateSize.width} × ${crateSize.height}`
+      : (base?.size ?? '')
+  const byM3 = s.priceMode === 'm3' && volumeM3 > 0
+  return {
+    ...(base ?? { unit: 'buc' }),
+    id: s.id,
+    name: s.name,
+    dims: productDims,
+    size,
+    volumeM3,
+    pricePerM3: byM3 ? s.price : undefined,
+    price: byM3 ? piecePrice(s.price, volumeM3) : s.price,
+    minQty: s.minQty,
+    piecesPerPallet: Math.max(1, s.piecesPerPallet),
+    perCrate: s.perCrate || undefined,
+    contents: s.contents || undefined,
+    comingSoon: s.status === 'curand' || undefined,
+    widthOptions: productDims ? widthChoices(s.widthOptions, productDims.widthMm) : undefined,
+  } as StandardProduct
+}
+
+/** Înlocuiește produsele site-ului (în ordinea dată); fără listă, revin cele din cod. */
+export function setProducts(list: ProductSetting[] | null) {
+  const next = list ? list.map(buildProduct).filter((p): p is StandardProduct => p !== null) : [...baseProducts]
+  standardProducts.splice(0, standardProducts.length, ...next)
+}
 
 export interface WoodType {
   id: string
@@ -162,6 +257,8 @@ export const customRules = {
     width: { min: 20, max: 500 },
     thickness: { min: 2, max: 50 },
   },
+  /** Lățimile (mm) dintre care alege clientul la elementele la comandă; goală = lățime liberă, între limite. */
+  widthOptionsMm: [] as number[],
 }
 
 /** Reducere în funcție de valoarea totală a produselor (fără TVA). */

@@ -2,7 +2,7 @@ import { Document, Font, Image, Page, StyleSheet, Text, View, pdf } from '@react
 import { addDays } from 'date-fns'
 import logoMark from '../assets/logo-mark.png'
 import { deliveryRules } from '../config/catalog'
-import { company, currency, invoiceValidityDays, vatRate } from '../config/company'
+import { billing, company, currency } from '../config/company'
 import { formatDateRo, fromIsoDate } from '../lib/dates'
 import { formatIban, formatMoney, formatQty, formatUnitPrice } from '../lib/format'
 import { round2 } from '../lib/pricing'
@@ -80,7 +80,7 @@ function rowsOf({ quote }: SavedOrder): Row[] {
   if (quote.discount > 0) rows.push({ name: `Reducere de volum ${Math.round(quote.discountPct * 100)}%`, unit: '', value: -quote.discount })
   if (quote.deliveryFee > 0) rows.push({ name: 'Transport', unit: '', value: quote.deliveryFee })
   // TVA pe fiecare rând; diferența de rotunjire merge pe ultimul, ca suma să fie exact TVA-ul comenzii
-  const withVat = rows.map((r) => ({ ...r, vat: round2(r.value * vatRate) }))
+  const withVat = rows.map((r) => ({ ...r, vat: round2(r.value * billing.vatRate) }))
   const diff = round2(quote.vat - withVat.reduce((sum, r) => sum + r.vat, 0))
   if (withVat.length && diff) withVat[withVat.length - 1].vat = round2(withVat[withVat.length - 1].vat + diff)
   return withVat
@@ -99,7 +99,7 @@ function Watermark() {
 function InvoiceDocument({ order }: { order: SavedOrder }) {
   const { draft, quote } = order
   const issued = new Date(order.issuedAt)
-  const due = addDays(issued, invoiceValidityDays)
+  const due = addDays(issued, billing.validityDays)
   const client = draft.client
   const rows = rowsOf(order)
 

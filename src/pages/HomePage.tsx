@@ -4,6 +4,7 @@ import type { ComponentType } from 'react'
 import { crateSize, standardProducts } from '../config/catalog'
 import { crateElements } from '../config/crate'
 import { currency } from '../config/company'
+import { t } from '../config/texts'
 import { Carousel } from '../components/site/Carousel'
 import { AvailabilityCard } from '../components/site/AvailabilityCard'
 import { CrateAssembly } from '../components/site/crate/CrateAssembly'
@@ -17,36 +18,20 @@ import { href, orderHref } from '../lib/useRoute'
 
 const elementCount = Object.values(crateElements).reduce((n, e) => n + e.count, 0)
 
-// ce nu apare în cardurile de sus
-const advantages: { art: ComponentType; title: string; text: string }[] = [
-  {
-    art: InvoiceArt,
-    title: 'Proformă imediat',
-    text: 'Configurați comanda online și descărcați factura proformă în PDF, fără să așteptați o ofertă pe e-mail.',
-  },
-  {
-    art: DimensionsArt,
-    title: 'Dimensiuni la comandă',
-    text: 'Pe lângă catalog, debităm elemente după dimensiunile dumneavoastră, din plop, pin, molid sau fag.',
-  },
-  {
-    art: SetArt,
-    title: 'Setul complet, gata de montat',
-    text: `Toate cele ${elementCount} elemente ale unei lădițe, livrate împreună pe paleți: le montați direct la voi.`,
-  },
-  {
-    art: PalletArt,
-    title: 'Livrare pe paleți',
-    text: 'Comandați în paleți sau în bucăți. Ridicare de la depozit sau livrare la adresa firmei.',
-  },
-]
+// ce nu apare în cardurile de sus (textele se citesc la afișare: le poate schimba adminul)
+const advantageArt: ComponentType[] = [InvoiceArt, DimensionsArt, SetArt, PalletArt]
 
-const steps: { title: string; text: string }[] = [
-  { title: 'Alegeți produsele', text: 'Din catalog sau cu dimensiuni personalizate.' },
-  { title: 'Alegeți data', text: 'Calendarul arată zilele libere pentru producție.' },
-  { title: 'Datele firmei', text: 'Denumirea, CUI-ul și persoana de contact.' },
-  { title: 'Primiți proforma', text: 'Factura proformă în PDF, gata de plată, cu datele noastre bancare.' },
-]
+function advantages() {
+  return advantageArt.map((art, i) => ({
+    art,
+    title: t(`acasa.avantaj${i + 1}.titlu`),
+    text: t(`acasa.avantaj${i + 1}.text`, { elemente: elementCount }),
+  }))
+}
+
+function steps() {
+  return [1, 2, 3, 4].map((n) => ({ title: t(`acasa.pas${n}.titlu`), text: t(`acasa.pas${n}.text`) }))
+}
 
 export function HomePage() {
   const crateSet = standardProducts.find((p) => p.id.startsWith('set'))
@@ -61,21 +46,18 @@ export function HomePage() {
           <div className="container">
             <div className="hero-top">
               <div>
-                <p className="kicker">Producător din Satu Mare, România</p>
-                <h1>Elemente din lemn pentru lădițe, direct de la producător</h1>
+                <p className="kicker">{t('acasa.hero.kicker')}</p>
+                <h1>{t('acasa.hero.titlu')}</h1>
               </div>
               <div className="hero-side">
-                <p className="hero-lead">
-                  Scânduri, funduri și seturi complete pentru ambalaje de fructe, legume și mărfuri industriale. Comenzi
-                  pentru firme, pe paleți, cu factură proformă generată pe loc.
-                </p>
+                <p className="hero-lead">{t('acasa.hero.text')}</p>
                 <div className="hero-actions">
                   <a className="btn btn-lg btn-icon" href={href('comanda')}>
-                    Comandă online
+                    {t('acasa.hero.buton1')}
                     <ArrowRight size={18} aria-hidden="true" />
                   </a>
                   <a className="btn btn-lg btn-outline" href={href('produse')}>
-                    Vezi produsele
+                    {t('acasa.hero.buton2')}
                   </a>
                 </div>
               </div>
@@ -90,10 +72,10 @@ export function HomePage() {
                     <figcaption>
                       <a className="hb-caption" href={crateSet.comingSoon ? href('produse') : orderHref(crateSet.id)}>
                         <span className="hb-caption-text">
-                          <strong>Set complet pentru o lădiță</strong>
+                          <strong>{t('acasa.set.titlu')}</strong>
                           <small>
-                            {crateSize.length} × {crateSize.width} mm · {elementCount} elemente
-                            <span className="hide-sm">, livrate nemontate</span>
+                            {t('acasa.set.detalii', { lungime: crateSize.length, latime: crateSize.width, elemente: elementCount })}
+                            <span className="hide-sm">{t('acasa.set.detaliiLat')}</span>
                           </small>
                         </span>
                         {crateSet.comingSoon ? (
@@ -122,8 +104,8 @@ export function HomePage() {
                       </span>
                       <ArrowUpRight className="hc-go" size={18} aria-hidden="true" />
                       <span className="hc-text">
-                        <strong>{standardProducts.length} elemente standard</strong>
-                        <span>Tot ce intră într-o lădiță, plus setul complet</span>
+                        <strong>{t('acasa.card1.titlu', { numar: standardProducts.length })}</strong>
+                        <span>{t('acasa.card1.text')}</span>
                       </span>
                     </a>
                   </li>
@@ -136,8 +118,8 @@ export function HomePage() {
                         <ArrowRight size={18} />
                       </span>
                       <span className="hc-text">
-                        <strong>Factură proformă</strong>
-                        <span>PDF, imediat după comandă</span>
+                        <strong>{t('acasa.card2.titlu')}</strong>
+                        <span>{t('acasa.card2.text')}</span>
                       </span>
                     </a>
                   </li>
@@ -151,18 +133,18 @@ export function HomePage() {
       <section className="band">
         <div className="container">
           <SectionHead
-            eyebrow="Avantaje"
-            title="De ce să lucrați cu noi"
-            text="Producem în serie elementele de care are nevoie o linie de ambalare: aceleași dimensiuni, aceeași calitate, la fiecare livrare."
+            eyebrow={t('acasa.avantaje.eticheta')}
+            title={t('acasa.avantaje.titlu')}
+            text={t('acasa.avantaje.text')}
             action={
               <a className="btn-link btn-icon" href={href('despre')}>
-                Despre companie
+                {t('acasa.avantaje.link')}
                 <ArrowRight size={16} aria-hidden="true" />
               </a>
             }
           />
           <Carousel className="why-bento">
-            {advantages.map(({ art: Art, title, text }) => (
+            {advantages().map(({ art: Art, title, text }) => (
               <article key={title} className="why-card reveal">
                 <div className="why-art">
                   <Art />
@@ -178,12 +160,12 @@ export function HomePage() {
       <section className="band">
         <div className="container">
           <SectionHead
-            eyebrow="Catalog"
-            title="Produse din catalog"
-            text="Prețuri fără TVA. Pentru volume mari se aplică reducere automată."
+            eyebrow={t('acasa.catalog.eticheta')}
+            title={t('acasa.catalog.titlu')}
+            text={t('acasa.catalog.text')}
             action={
               <a className="btn-link btn-icon" href={href('produse')}>
-                Tot catalogul
+                {t('acasa.catalog.link')}
                 <ArrowRight size={16} aria-hidden="true" />
               </a>
             }
@@ -199,17 +181,17 @@ export function HomePage() {
       <section className="band">
         <div className="container">
           <SectionHead
-            eyebrow="Proces"
-            title="Cum comandați"
-            text="Toată comanda durează câteva minute, fără să așteptați o ofertă."
+            eyebrow={t('acasa.proces.eticheta')}
+            title={t('acasa.proces.titlu')}
+            text={t('acasa.proces.text')}
             action={
               <a className="btn-link btn-icon" href={href('comanda')}>
-                Începeți comanda
+                {t('acasa.proces.link')}
                 <ArrowRight size={16} aria-hidden="true" />
               </a>
             }
           />
-          <Steps items={steps} />
+          <Steps items={steps()} />
         </div>
       </section>
 
@@ -217,11 +199,11 @@ export function HomePage() {
         <div className="container">
           <div className="cta-inner reveal">
             <div>
-              <h2>Aveți nevoie de o dimensiune care nu e în catalog?</h2>
-              <p>Introduceți lungimea, lățimea și grosimea. Prețul se calculează imediat.</p>
+              <h2>{t('acasa.cta.titlu')}</h2>
+              <p>{t('acasa.cta.text')}</p>
             </div>
             <a className="btn btn-lg btn-light btn-icon" href={href('comanda')}>
-              Configurează comanda
+              {t('acasa.cta.buton')}
               <ArrowRight size={18} aria-hidden="true" />
             </a>
           </div>

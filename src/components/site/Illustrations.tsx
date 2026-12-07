@@ -6,7 +6,7 @@ import boardImage from '../../assets/art/board.webp'
 import palletImage from '../../assets/art/pallet.webp'
 import palletStrappedImage from '../../assets/art/pallet-strapped.webp'
 import crateSetImage from '../../assets/products/set-lada.webp'
-import { company, currency, invoicePrefix, vatRate } from '../../config/company'
+import { billing, company, currency } from '../../config/company'
 import { formatDateRo } from '../../lib/dates'
 import { formatMoney, formatQty } from '../../lib/format'
 import { computeQuote } from '../../lib/pricing'
@@ -83,8 +83,8 @@ export function PalletArt() {
   )
 }
 
-// O comandă obișnuită, calculată cu aceleași reguli ca în formularul de comandă
-const sampleQuote = computeQuote({
+// O comandă obișnuită, calculată cu aceleași reguli ca în formularul de comandă (la desenare: prețurile vin din setări)
+const sampleQuote = () => computeQuote({
   standard: { laterala: 2000, capat: 2000, fund: 3000 },
   custom: [],
   qtyUnit: 'm3',
@@ -96,7 +96,7 @@ const sampleQuote = computeQuote({
 
 /** Miniatura facturii proforme PDF, cu aceeași structură ca documentul generat. */
 export function InvoiceArt() {
-  const q = sampleQuote
+  const q = sampleQuote()
   return (
     <div className="il il-doc" aria-hidden="true">
       <div className="doc">
@@ -104,7 +104,7 @@ export function InvoiceArt() {
           <strong className="doc-brand">{company.name}</strong>
           <div className="doc-title">
             <strong>FACTURĂ PROFORMĂ</strong>
-            nr. {invoicePrefix}-{new Date().getFullYear()}-0142
+            nr. {billing.prefix}-{new Date().getFullYear()}-0142
             <br />
             din {formatDateRo(new Date())}
           </div>
@@ -130,7 +130,7 @@ export function InvoiceArt() {
           </div>
         )}
         <div className="doc-sum">
-          <span>TVA {Math.round(vatRate * 100)}%</span>
+          <span>TVA {Math.round(billing.vatRate * 100)}%</span>
           <span>{formatMoney(q.vat)}</span>
         </div>
         <div className="doc-total">

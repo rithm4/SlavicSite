@@ -340,6 +340,10 @@ export async function createSupabaseBackend(url: string, anonKey: string, scope:
         check(await supabase.from('messages').update({ handled }).eq('id', id))
       },
 
+      async saveSettings(settings) {
+        check(await supabase.from('site_settings').upsert({ id: 1, data: settings, updated_at: new Date().toISOString() }))
+      },
+
       async listDocuments() {
         const rows = check(await supabase.from('documents').select('*').order('created_at', { ascending: false }).limit(500))
         return (rows as DocumentRow[]).map(toDocument)

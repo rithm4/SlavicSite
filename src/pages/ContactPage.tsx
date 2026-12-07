@@ -3,6 +3,7 @@ import { ContactForm } from '../components/site/ContactForm'
 import { CopyButton } from '../components/site/CopyButton'
 import { PageHero } from '../components/site/PageHero'
 import { company } from '../config/company'
+import { t } from '../config/texts'
 import { formatIban } from '../lib/format'
 
 export function ContactPage() {
@@ -18,16 +19,14 @@ export function ContactPage() {
   ]
   return (
     <>
-      <PageHero title="Contacte">
-        Pentru comenzi folosiți formularul online. Pentru întrebări și oferte, sunați-ne sau scrieți-ne.
-      </PageHero>
+      <PageHero title={t('contacte.hero.titlu')}>{t('contacte.hero.text')}</PageHero>
 
       <section className="band band-tight">
         <div className="container contact-grid">
           <a className="contact-card reveal" href={`tel:${tel}`}>
             <span className="contact-head">
               <Phone className="contact-icon" size={20} aria-hidden="true" />
-              <span className="contact-label">Telefon</span>
+              <span className="contact-label">{t('contacte.telefon')}</span>
             </span>
             <strong>{company.phone}</strong>
             <span className="contact-sub">
@@ -37,23 +36,23 @@ export function ContactPage() {
           <a className="contact-card reveal" href={`mailto:${company.email}`}>
             <span className="contact-head">
               <Mail className="contact-icon" size={20} aria-hidden="true" />
-              <span className="contact-label">E-mail</span>
+              <span className="contact-label">{t('contacte.email')}</span>
             </span>
             <strong>{company.email}</strong>
-            <span className="contact-sub">Oferte, documente și întrebări</span>
+            <span className="contact-sub">{t('contacte.email.text')}</span>
           </a>
           <div className="contact-card reveal">
             <span className="contact-head">
               <MapPin className="contact-icon" size={20} aria-hidden="true" />
-              <span className="contact-label">Adresa</span>
+              <span className="contact-label">{t('contacte.adresa')}</span>
             </span>
             <strong>{company.address}</strong>
-            <span className="contact-sub">Aici se ridică comenzile</span>
+            <span className="contact-sub">{t('contacte.adresa.text')}</span>
           </div>
           <div className="contact-card reveal">
             <span className="contact-head">
               <Clock className="contact-icon" size={20} aria-hidden="true" />
-              <span className="contact-label">Program</span>
+              <span className="contact-label">{t('contacte.program')}</span>
             </span>
             <ul className="price-list">
               {company.hours.map((h) => (
@@ -81,8 +80,8 @@ export function ContactPage() {
           <ContactForm />
 
           <div className="requisites">
-            <h2>Date de facturare</h2>
-            <p className="muted">Pentru plata prin transfer bancar; apar și pe factura proformă.</p>
+            <h2>{t('contacte.facturare.titlu')}</h2>
+            <p className="muted">{t('contacte.facturare.text')}</p>
             <dl className="req-list">
               {requisites.map((r) => (
                 <div key={r.label}>

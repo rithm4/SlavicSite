@@ -1,6 +1,7 @@
 import { ArrowRight, Paintbrush, Percent, TreeDeciduous } from 'lucide-react'
 import { crateSize, customRules, finishes, standardProducts, volumeDiscounts, woodTypes } from '../config/catalog'
 import { currency } from '../config/company'
+import { t } from '../config/texts'
 import { HeroFacts, PageHero } from '../components/site/PageHero'
 import { ProductCard } from '../components/site/ProductCard'
 import { SectionHead } from '../components/site/SectionHead'
@@ -13,33 +14,38 @@ export function ProductsPage() {
   const limits = customRules.limitsMm
   const cheapest = Math.min(...standardProducts.filter((p) => p.unit === 'buc').map((p) => p.price))
   const specs = [
-    ['Lungime', `${limits.length.min}–${limits.length.max} mm`],
-    ['Lățime', `${limits.width.min}–${limits.width.max} mm`],
-    ['Grosime', `${limits.thickness.min}–${limits.thickness.max} mm`],
-    ['Comandă minimă', `${customRules.minQty} buc`],
+    [t('produse.personalizat.lungime'), `${limits.length.min}–${limits.length.max} mm`],
+    [
+      t('produse.personalizat.latime'),
+      customRules.widthOptionsMm.length
+        ? `${[...customRules.widthOptionsMm].sort((a, b) => b - a).join(', ')} mm`
+        : `${limits.width.min}–${limits.width.max} mm`,
+    ],
+    [t('produse.personalizat.grosime'), `${limits.thickness.min}–${limits.thickness.max} mm`],
+    [t('produse.personalizat.minim'), `${customRules.minQty} buc`],
   ]
   return (
     <>
       <PageHero
-        title="Produse"
+        title={t('produse.hero.titlu')}
         aside={
           <HeroFacts
             items={[
-              { label: 'Preț de la', value: `${formatUnitPrice(cheapest)} ${currency}/buc` },
-              { label: 'Specii de lemn', value: woodTypes.length },
-              { label: 'Pentru export', value: 'ISPM 15' },
+              { label: t('produse.fapt1'), value: `${formatUnitPrice(cheapest)} ${currency}/buc` },
+              { label: t('produse.fapt2'), value: woodTypes.length },
+              { label: t('produse.fapt3'), value: t('produse.fapt3.valoare') },
             ]}
           />
         }
       >
-        Elementele standard ale lăditei și elemente debitate după dimensiunile dumneavoastră.
+        {t('produse.hero.text')}
       </PageHero>
 
       <section className="band">
         <div className="container">
           <SectionHead
-            title="Catalog standard"
-            text={`Elementele unei lădițe de ${crateSize.length} × ${crateSize.width} mm, la bucată sau ca set complet. Prețuri în ${currency}, fără TVA.`}
+            title={t('produse.catalog.titlu')}
+            text={t('produse.catalog.text', { lungime: crateSize.length, latime: crateSize.width, moneda: currency })}
           />
           <div className="product-grid cols-3">
             {standardProducts.map((p) => (
@@ -52,12 +58,9 @@ export function ProductsPage() {
       <section className="band band-alt">
         <div className="container two-col">
           <div className="reveal">
-            <span className="eyebrow">Personalizat</span>
-            <h2>Elemente la comandă</h2>
-            <p>
-              Debităm scânduri după dimensiunile de care aveți nevoie. În formularul de comandă alegeți specia de lemn,
-              dimensiunile și finisajele, iar prețul apare imediat.
-            </p>
+            <span className="eyebrow">{t('produse.personalizat.eticheta')}</span>
+            <h2>{t('produse.personalizat.titlu')}</h2>
+            <p>{t('produse.personalizat.text')}</p>
             <dl className="spec-table">
               {specs.map(([label, value]) => (
                 <div key={label}>
@@ -67,7 +70,7 @@ export function ProductsPage() {
               ))}
             </dl>
             <a className="btn btn-lg btn-icon" href={href('comanda')}>
-              Calculează prețul
+              {t('produse.personalizat.buton')}
               <ArrowRight size={16} aria-hidden="true" />
             </a>
           </div>
@@ -76,7 +79,7 @@ export function ProductsPage() {
             <div className="info-card reveal">
               <h3 className="card-title">
                 <TreeDeciduous size={18} aria-hidden="true" />
-                Specii de lemn
+                {t('produse.lemn.titlu')}
               </h3>
               <ul className="price-list">
                 {woodTypes.map((w) => (
@@ -92,7 +95,7 @@ export function ProductsPage() {
             <div className="info-card reveal">
               <h3 className="card-title">
                 <Paintbrush size={18} aria-hidden="true" />
-                Finisaje
+                {t('produse.finisaje.titlu')}
               </h3>
               <ul className="price-list">
                 {finishes.map((f) => (
@@ -106,14 +109,12 @@ export function ProductsPage() {
             <div className="info-card reveal">
               <h3 className="card-title">
                 <Percent size={18} aria-hidden="true" />
-                Reduceri de volum
+                {t('produse.reduceri.titlu')}
               </h3>
               <ul className="price-list">
                 {[...volumeDiscounts].reverse().map((d) => (
                   <li key={d.minSubtotal}>
-                    <span>
-                      Comenzi de la {formatMoney(d.minSubtotal)} {currency}
-                    </span>
+                    <span>{t('produse.reduceri.rand', { suma: formatMoney(d.minSubtotal), moneda: currency })}</span>
                     <span className="muted">−{pct(d.pct)}</span>
                   </li>
                 ))}

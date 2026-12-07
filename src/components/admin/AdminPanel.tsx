@@ -12,6 +12,7 @@ import { AdminDocuments } from './AdminDocuments'
 import { AdminMessages } from './AdminMessages'
 import { AdminOrders } from './AdminOrders'
 import { AdminOverview } from './AdminOverview'
+import { AdminSettings } from './AdminSettings'
 import { alertsFor, isActive } from './helpers'
 
 export interface AdminData {
@@ -82,6 +83,7 @@ export function AdminPanel() {
     { id: 'mesaje', label: 'Mesaje', count: unread, warn: unread > 0 },
     { id: 'clienti', label: 'Clienți', count: clients.length, warn: false },
     { id: 'documente', label: 'Documente', count: documents.length, warn: false },
+    { id: 'setari', label: 'Setări site', count: null, warn: false },
   ]
 
   return (
@@ -116,6 +118,7 @@ export function AdminPanel() {
       {section === 'mesaje' && <AdminMessages data={data} />}
       {section === 'clienti' && <AdminClients data={data} />}
       {section === 'documente' && <AdminDocuments data={data} />}
+      {section === 'setari' && <AdminSettings />}
     </div>
   )
 }

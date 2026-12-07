@@ -48,7 +48,7 @@ export function stepErrors(step: number, draft: OrderDraft, quote: Quote, schedu
         const qty = draft.standard[p.id] ?? 0
         if (qty <= 0 || p.comingSoon) continue
         const sized = sizedProduct(p, draft)
-        const dimsError = sized.changed && sized.dims ? validateDims(sized.dims) : null
+        const dimsError = sized.changed && sized.dims ? validateDims(sized.dims, p.widthOptions) : null
         if (dimsError) errors.push(`${p.name}: ${dimsError}`)
         else if (qty < p.minQty) errors.push(`${p.name} ${sized.size}: minim ${formatUnitQty(p.minQty, p.unit)}.`)
       }

@@ -2,6 +2,7 @@ import { ArrowRight, Check, Send } from 'lucide-react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { getBackend } from '../../lib/backend'
+import { t } from '../../config/texts'
 import type { ContactMessageInput } from '../../lib/backend/types'
 import { href } from '../../lib/useRoute'
 import { Field, Notice } from '../account/shared'
@@ -67,7 +68,7 @@ export function ContactForm() {
         <span className="contact-sent-icon" aria-hidden="true">
           <Check size={22} />
         </span>
-        <h2>Mulțumim, mesajul a ajuns la noi</h2>
+        <h2>{t('contacte.formular.trimis')}</h2>
         <p>
           Vă răspundem la <strong>{sentTo}</strong>.
           {demo && ' (Mod demonstrativ: mesajul apare în panoul admin, în acest browser.)'}
@@ -81,8 +82,8 @@ export function ContactForm() {
 
   return (
     <form className="contact-form" onSubmit={submit} noValidate>
-      <h2>Scrieți-ne</h2>
-      <p className="muted">Întrebări, dimensiuni speciale, volume mari: vă răspundem cu o ofertă.</p>
+      <h2>{t('contacte.formular.titlu')}</h2>
+      <p className="muted">{t('contacte.formular.text')}</p>
       <div className="grid">
         <Field
           label="Nume *"
@@ -128,10 +129,10 @@ export function ContactForm() {
       <div className="contact-form-foot">
         <button type="submit" className="btn btn-lg btn-icon" disabled={busy}>
           <Send size={17} aria-hidden="true" />
-          {busy ? 'Se trimite…' : 'Trimite mesajul'}
+          {busy ? 'Se trimite…' : t('contacte.formular.buton')}
         </button>
         <a className="btn-link btn-icon" href={href('comanda')}>
-          Sau calculați direct prețul
+          {t('contacte.formular.link')}
           <ArrowRight size={16} aria-hidden="true" />
         </a>
       </div>

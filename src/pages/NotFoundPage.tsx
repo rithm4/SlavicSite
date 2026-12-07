@@ -1,24 +1,23 @@
 import { ArrowRight } from 'lucide-react'
 import { PageHero } from '../components/site/PageHero'
+import { t } from '../config/texts'
 import { href, type Route } from '../lib/useRoute'
 
-const links: { route: Route; title: string; text: string }[] = [
-  { route: 'produse', title: 'Produse și prețuri', text: 'Catalogul standard și elementele la comandă.' },
-  { route: 'comanda', title: 'Comandă online', text: 'Prețul și factura proformă, în câteva minute.' },
-  { route: 'contacte', title: 'Contacte', text: 'Telefon, e-mail, adresă și date de facturare.' },
-]
+const routes: Route[] = ['produse', 'comanda', 'contacte']
+
+/** Textele se citesc la afișare: le poate schimba adminul. */
+const links = () =>
+  routes.map((route, i) => ({ route, title: t(`altele.404.link${i + 1}.titlu`), text: t(`altele.404.link${i + 1}.text`) }))
 
 /** Pentru o adresă greșită (ex. un link vechi): explică și oferă drumuri mai departe. */
 export function NotFoundPage() {
   return (
     <>
-      <PageHero title="Pagina nu există">
-        Linkul e greșit sau pagina a fost mutată. Puteți continua de aici:
-      </PageHero>
+      <PageHero title={t('altele.404.titlu')}>{t('altele.404.text')}</PageHero>
       <section className="band">
         <div className="container">
           <ul className="link-cards">
-            {links.map((l) => (
+            {links().map((l) => (
               <li key={l.route}>
                 <a href={href(l.route)}>
                   <strong>{l.title}</strong>

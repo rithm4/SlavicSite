@@ -26,8 +26,6 @@ function cardsOf(products: StandardProduct[]): Card[] {
   return cards
 }
 
-const cards = cardsOf(standardProducts)
-
 /** O dimensiune în mm: acceptă zecimale cu virgulă sau punct (2,5), rotunjite la 0,1 mm. */
 function DimInput({ label, invalid, value, onChange }: { label: string; invalid: boolean; value: number; onChange: (mm: number) => void }) {
   // ce scrie clientul, cât timp scrie: așa „2,” rămâne în câmp până termină numărul
@@ -53,6 +51,8 @@ function DimInput({ label, invalid, value, onChange }: { label: string; invalid:
 
 /** Pasul 1: produsele din catalog, cu dimensiunile editabile și cantitatea în m³ (fundurile, în bucăți). */
 export function ProductsStep({ draft, update }: StepProps) {
+  // produsele vin din setări (adminul le poate schimba), deci cardurile se fac la desenare
+  const cards = cardsOf(standardProducts)
   // la cardurile cu mai multe mărimi: mărimea aleasă (poza și cantitatea afișate sunt ale ei)
   const [chosen, setChosen] = useState<Record<string, string>>({})
 
@@ -135,7 +135,7 @@ export function ProductsStep({ draft, update }: StepProps) {
           const selected = items.some(hasQty)
           const photo = productPhoto(first.id)
           const sized = sizedProduct(first, draft)
-          const dimsError = sized.changed && sized.dims ? validateDims(sized.dims) : null
+          const dimsError = sized.changed && sized.dims ? validateDims(sized.dims, first.widthOptions) : null
           // pe bucată: prețul bucății; altfel prețul pe m³
           const price = first.byPiece
             ? `${formatUnitPrice(first.price)} ${currency}/${first.unit}`
@@ -185,12 +185,29 @@ export function ProductsStep({ draft, update }: StepProps) {
                         {dimFields.map(([dim, label, limits], i) => (
                           <span className="dims-part" key={dim}>
                             {i > 0 && <span aria-hidden="true">×</span>}
-                            <DimInput
-                              label={`${first.name}: ${label.toLowerCase()}, în mm (${limits.min}–${limits.max})`}
-                              invalid={!!dimsError}
-                              value={sized.dims![dim]}
-                              onChange={(v) => setDim(first, dim, v)}
-                            />
+                            {dim === 'widthMm' && first.widthOptions ? (
+                              // lățimea se alege dintre cele setate în admin
+                              <select
+                                aria-label={`${first.name}: lățimea, în mm`}
+                                aria-invalid={!!dimsError}
+                                value={sized.dims!.widthMm}
+                                onChange={(e) => setDim(first, 'widthMm', Number(e.target.value))}
+                              >
+                                {!first.widthOptions.includes(sized.dims!.widthMm) && <option value={sized.dims!.widthMm}>{formatMm(sized.dims!.widthMm)}</option>}
+                                {first.widthOptions.map((w) => (
+                                  <option key={w} value={w}>
+                                    {formatMm(w)}
+                                  </option>
+                                ))}
+                              </select>
+                            ) : (
+                              <DimInput
+                                label={`${first.name}: ${label.toLowerCase()}, în mm (${limits.min}–${limits.max})`}
+                                invalid={!!dimsError}
+                                value={sized.dims![dim]}
+                                onChange={(v) => setDim(first, dim, v)}
+                              />
+                            )}
                           </span>
                         ))}
                         <span className="dims-unit">mm</span>

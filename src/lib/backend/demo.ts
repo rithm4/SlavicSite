@@ -4,8 +4,9 @@
 //  - intrarea din pagina panoului admin deschide un cont de administrator; panoul și contul de client
 //    au sesiuni separate, deci se poate fi intrat în amândouă deodată.
 // Cu Supabase conectat (supabase.ts) parola se verifică pe server, iar panoul admin e doar pentru tabelul admins.
-import { invoicePrefix } from '../../config/company'
+import { billing } from '../../config/company'
 import { isWorkingDay, toIsoDate } from '../dates'
+import { DEMO_SETTINGS_KEY } from '../siteSettings'
 import { computeQuote } from '../pricing'
 import type { OrderDraft, SavedOrder } from '../types'
 import type {
@@ -336,7 +337,7 @@ export function createDemoBackend(scope: BackendScope): Backend {
   const notify = (event: AuthEvent) => listeners.forEach((l) => l(me(), event))
   const nextNumber = () => {
     state.counter += 1
-    return `${invoicePrefix}-${new Date().getFullYear()}-${String(state.counter).padStart(4, '0')}`
+    return `${billing.prefix}-${new Date().getFullYear()}-${String(state.counter).padStart(4, '0')}`
   }
 
   return {
@@ -541,6 +542,14 @@ export function createDemoBackend(scope: BackendScope): Backend {
         const message = state.messages.find((m) => m.id === id)
         if (message) message.handled = handled
         save()
+      },
+
+      async saveSettings(settings) {
+        try {
+          localStorage.setItem(DEMO_SETTINGS_KEY, JSON.stringify(settings))
+        } catch {
+          throw new Error('Spațiul din browser e plin. Ștergeți câteva documente de probă.')
+        }
       },
 
       async listDocuments() {

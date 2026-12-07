@@ -9,7 +9,8 @@ import type { StepProps } from './stepProps'
 type NumericKey = 'lengthMm' | 'widthMm' | 'thicknessMm'
 
 function newItem(unit: QtyUnit): CustomItem {
-  const dims = { lengthMm: 400, widthMm: 100, thicknessMm: 10 }
+  // cu lățimi la alegere, pornim de la prima din listă
+  const dims = { lengthMm: 400, widthMm: customRules.widthOptionsMm[0] ?? 100, thicknessMm: 10 }
   return {
     id: crypto.randomUUID(),
     name: '',
@@ -25,7 +26,7 @@ function newItem(unit: QtyUnit): CustomItem {
 }
 
 export function CustomItems({ draft, update }: StepProps) {
-  const { limitsMm } = customRules
+  const { limitsMm, widthOptionsMm } = customRules
 
   const patchItem = (id: string, patch: Partial<CustomItem>) =>
     update({ custom: draft.custom.map((it) => (it.id === id ? { ...it, ...patch } : it)) })
@@ -103,7 +104,24 @@ export function CustomItems({ draft, update }: StepProps) {
             </div>
             <div className="grid grid-3">
               {numberField(item, 'lengthMm', 'Lungime', 'mm', limitsMm.length)}
-              {numberField(item, 'widthMm', 'Lățime', 'mm', limitsMm.width)}
+              {widthOptionsMm.length > 0 ? (
+                <label className="field">
+                  <span>Lățime</span>
+                  <span className="input-suffix">
+                    <select value={item.widthMm} onChange={(e) => patchItem(item.id, { widthMm: Number(e.target.value) })}>
+                      {!widthOptionsMm.includes(item.widthMm) && <option value={item.widthMm}>Alegeți</option>}
+                      {[...widthOptionsMm].sort((a, b) => b - a).map((w) => (
+                        <option key={w} value={w}>
+                          {String(w).replace('.', ',')}
+                        </option>
+                      ))}
+                    </select>
+                    <span>mm</span>
+                  </span>
+                </label>
+              ) : (
+                numberField(item, 'widthMm', 'Lățime', 'mm', limitsMm.width)
+              )}
               {numberField(item, 'thicknessMm', 'Grosime', 'mm', limitsMm.thickness)}
             </div>
 

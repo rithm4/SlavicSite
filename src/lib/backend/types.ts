@@ -1,3 +1,4 @@
+import type { SiteSettings } from '../siteSettings'
 import type { OrderDraft, Quote, SavedOrder } from '../types'
 
 export type OrderStatus = 'noua' | 'achitata' | 'productie' | 'gata' | 'livrata' | 'anulata'
@@ -176,5 +177,7 @@ export interface Backend {
     /** Mesajele din pagina de contacte, cele mai noi primele. */
     listMessages(): Promise<ContactMessage[]>
     setMessageHandled(id: string, handled: boolean): Promise<void>
+    /** Setările site-ului (prețuri, produse, firmă, calendar, texte); le văd toți vizitatorii. */
+    saveSettings(settings: SiteSettings): Promise<void>
   }
 }

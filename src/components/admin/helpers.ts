@@ -1,7 +1,7 @@
 import { addDays, format } from 'date-fns'
 import { ro } from 'date-fns/locale'
 import { calendarRules, holidays } from '../../config/calendar'
-import { invoiceValidityDays } from '../../config/company'
+import { billing } from '../../config/company'
 import { statusLabel } from '../../lib/backend/types'
 import type { ClosedDay, OrderRecord } from '../../lib/backend/types'
 import { formatDateRo, fromIsoDate, toIsoDate } from '../../lib/dates'
@@ -37,10 +37,11 @@ export function dayKind(iso: string, closed: ClosedDay[]): DayKind {
   return 'work'
 }
 
-export const capacity = calendarRules.maxOrdersPerDay
+/** Câte comenzi încap într-o zi (se schimbă din Setări → Calendar). */
+export const dayCapacity = () => calendarRules.maxOrdersPerDay
 
 /** Termenul de plată al contului (valabil câteva zile de la emitere). */
-export const paymentDue = (o: OrderRecord) => addDays(new Date(o.issuedAt), invoiceValidityDays)
+export const paymentDue = (o: OrderRecord) => addDays(new Date(o.issuedAt), billing.validityDays)
 
 export interface Alert {
   order: OrderRecord

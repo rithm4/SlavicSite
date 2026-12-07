@@ -100,7 +100,8 @@ declare
 begin
   insert into public.orders (number, user_id, delivery_date, draft, quote, total)
   values (
-    'EV-' || extract(year from now())::int || '-' || lpad(nextval('public.invoice_counter')::text, 4, '0'),
+    coalesce(nullif((select data -> 'billing' ->> 'prefix' from public.site_settings where id = 1), ''), 'EV')
+      || '-' || extract(year from now())::int || '-' || lpad(nextval('public.invoice_counter')::text, 4, '0'),
     auth.uid(),
     nullif(p_draft ->> 'date', '')::date,
     p_draft,
@@ -150,6 +151,13 @@ begin
   select id, status, coalesce(nullif(p_note, ''), 'Data mutată pe ' || to_char(p_date, 'DD.MM.YYYY'))
   from public.orders where id = p_order;
 end $$;
+
+-- Setările site-ului din panoul admin (prețuri, produse, firmă, calendar, texte): un singur rând.
+create table public.site_settings (
+  id int primary key default 1 check (id = 1),
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
 
 -- Zile închise pentru comenzi noi (revizie, inventar); formularul de comandă nu le mai oferă.
 create table public.closed_days (
@@ -209,6 +217,12 @@ alter table public.documents enable row level security;
 alter table public.closed_days enable row level security;
 alter table public.order_notes enable row level security;
 alter table public.messages enable row level security;
+alter table public.site_settings enable row level security;
+
+create policy "setări: le citește oricine" on public.site_settings
+  for select using (true);
+create policy "setări: le schimbă adminul" on public.site_settings
+  for all using (public.is_admin()) with check (public.is_admin());
 
 create policy "zile închise: le vede oricine" on public.closed_days
   for select using (true);

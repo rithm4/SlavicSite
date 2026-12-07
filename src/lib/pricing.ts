@@ -9,7 +9,7 @@ import {
   woodTypes,
 } from '../config/catalog'
 import type { ProductDims, StandardProduct } from '../config/catalog'
-import { vatRate } from '../config/company'
+import { billing } from '../config/company'
 import { formatUnitQty } from './format'
 import type { CustomItem, OrderDraft, Quote, QuoteLine } from './types'
 
@@ -42,17 +42,26 @@ export function sizedProduct(product: StandardProduct, draft: Pick<OrderDraft, '
 }
 
 /** Eroarea pentru dimensiunile schimbate ale unui produs din catalog, sau null dacă sunt bune. */
-export function validateDims(d: ProductDims): string | null {
+export function validateDims(d: ProductDims, widthOptions?: number[]): string | null {
   const { limitsMm } = customRules
+  const widthError = widthOptionsError(d.widthMm, widthOptions)
+  if (widthError) return widthError
   const checks: [number, { min: number; max: number }, string][] = [
     [d.lengthMm, limitsMm.length, 'Lungimea'],
-    [d.widthMm, limitsMm.width, 'Lățimea'],
+    // cu lățimi la alegere, contează doar lista
+    ...(widthOptions?.length ? [] : [[d.widthMm, limitsMm.width, 'Lățimea'] as [number, { min: number; max: number }, string]]),
     [d.thicknessMm, limitsMm.thickness, 'Grosimea'],
   ]
   for (const [value, { min, max }, label] of checks) {
     if (!Number.isFinite(value) || value < min || value > max) return `${label} trebuie să fie între ${min} și ${max} mm.`
   }
   return null
+}
+
+/** Eroarea când lățimea nu e una dintre cele la alegere (fără listă, orice lățime trece aici). */
+function widthOptionsError(width: number, options?: number[]): string | null {
+  if (!options?.length || options.includes(width)) return null
+  return `Lățimea se alege dintre: ${options.join(', ')} mm.`
 }
 
 /** Comanda are piese pe dimensiunile clientului (elemente la comandă sau produse cu dimensiuni schimbate). */
@@ -77,10 +86,12 @@ export function customUnitPrice(item: CustomItem): number {
 
 /** Returnează mesajul de eroare pentru un element personalizat sau null dacă e valid. */
 export function validateCustomItem(item: CustomItem): string | null {
-  const { limitsMm, minQty } = customRules
+  const { limitsMm, minQty, widthOptionsMm } = customRules
+  const widthError = widthOptionsError(item.widthMm, widthOptionsMm)
+  if (widthError) return widthError
   const checks: [number, { min: number; max: number }, string][] = [
     [item.lengthMm, limitsMm.length, 'Lungimea'],
-    [item.widthMm, limitsMm.width, 'Lățimea'],
+    ...(widthOptionsMm.length ? [] : [[item.widthMm, limitsMm.width, 'Lățimea'] as [number, { min: number; max: number }, string]]),
     [item.thicknessMm, limitsMm.thickness, 'Grosimea'],
   ]
   for (const [value, { min, max }, label] of checks) {
@@ -104,7 +115,7 @@ export function computeQuote(draft: OrderDraft): Quote {
     // produsele „în curând” nu se pot comanda, chiar dacă au rămas într-o ciornă veche
     if (qty <= 0 || product.comingSoon) continue
     const sized = sizedProduct(product, draft)
-    if (sized.changed && sized.dims && validateDims(sized.dims)) continue
+    if (sized.changed && sized.dims && validateDims(sized.dims, product.widthOptions)) continue
     totalPieces += qty
     const details = sized.changed ? `${sized.size} mm, dimensiuni la cerere` : `${sized.size} mm`
     if (product.pricePerM3 !== undefined) {
@@ -165,7 +176,7 @@ export function computeQuote(draft: OrderDraft): Quote {
       ? deliveryRules.fee
       : 0
   const netTotal = round2(productsSubtotal - discount + deliveryFee)
-  const vat = round2(netTotal * vatRate)
+  const vat = round2(netTotal * billing.vatRate)
 
   return {
     lines,

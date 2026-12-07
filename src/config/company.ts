@@ -35,9 +35,12 @@ export const company = {
 }
 
 export const currency = 'EUR'
-/** Cota standard de TVA în România (21% din 1 august 2025). */
-export const vatRate = 0.21
-/** Câte zile e valabilă factura proformă de la emitere. */
-export const invoiceValidityDays = 5
-/** Prefixul numărului facturii proforme, ex. EV-2026-0001. */
-export const invoicePrefix = 'EV'
+/** Factura proformă; se pot schimba din admin (Setări → Comenzi și factură). */
+export const billing = {
+  /** Cota de TVA (21% în România din 1 august 2025). */
+  vatRate: 0.21,
+  /** Câte zile e valabilă factura proformă de la emitere. */
+  validityDays: 5,
+  /** Prefixul numărului facturii proforme, ex. EV-2026-0001. */
+  prefix: 'EV',
+}

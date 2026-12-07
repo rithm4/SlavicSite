@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowRight, Check, Download, ExternalLink, FileDown, RotateC
 import { addDays } from 'date-fns'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { standardProducts } from '../config/catalog'
-import { currency, invoiceValidityDays } from '../config/company'
+import { billing, currency } from '../config/company'
 import { useAccount } from '../lib/account'
 import { getBackend } from '../lib/backend'
 import { useBookedDays } from '../lib/useBookedDays'
@@ -249,7 +249,7 @@ export function OrderWizard() {
     const done = order.draft
     const delivery = done.deliveryMethod === 'delivery'
     const when = done.date ? formatDateRo(fromIsoDate(done.date)) : '—'
-    const validUntil = formatDateRo(addDays(new Date(order.issuedAt), invoiceValidityDays))
+    const validUntil = formatDateRo(addDays(new Date(order.issuedAt), billing.validityDays))
     return (
       <section className="done">
         <div className="done-icon" aria-hidden="true">

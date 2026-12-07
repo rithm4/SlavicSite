@@ -10,7 +10,7 @@ import { useHashParam } from '../../lib/useRoute'
 import { Notice, StatusBadge } from '../account/shared'
 import { errorText } from '../account/util'
 import type { AdminData } from './AdminPanel'
-import { capacity, dayKind, dayLabel, isActive, ordersOn, todayIso } from './helpers'
+import { dayCapacity, dayKind, dayLabel, isActive, ordersOn, todayIso } from './helpers'
 import { KindTag, OrderQuickActions } from './OrderActions'
 
 const WEEKDAYS = ['Lu', 'Ma', 'Mi', 'Jo', 'Vi', 'Sâ', 'Du']
@@ -82,7 +82,7 @@ export function AdminCalendar({ data }: { data: AdminData }) {
                 iso === today && 'is-today',
                 iso === selected && 'is-selected',
                 kind !== 'work' && `is-${kind}`,
-                list.length >= capacity && 'is-full',
+                list.length >= dayCapacity() && 'is-full',
                 iso < today && 'is-past',
               ]
               return (
@@ -105,7 +105,7 @@ export function AdminCalendar({ data }: { data: AdminData }) {
                   )}
                   {kind === 'work' && (
                     <span className="month-load" aria-hidden="true">
-                      {Array.from({ length: capacity }, (_, i) => (
+                      {Array.from({ length: dayCapacity() }, (_, i) => (
                         <i key={i} className={i < list.length ? 'is-on' : ''} />
                       ))}
                     </span>
@@ -115,7 +115,7 @@ export function AdminCalendar({ data }: { data: AdminData }) {
             })}
           </div>
           <p className="month-legend muted">
-            Punctele arată cât din capacitatea zilei ({capacity} comenzi) e ocupată. O zi plină nu mai poate fi aleasă
+            Punctele arată cât din capacitatea zilei ({dayCapacity()} comenzi) e ocupată. O zi plină nu mai poate fi aleasă
             de clienți.
           </p>
         </div>
@@ -171,7 +171,7 @@ function DaySheet({ day, data }: { day: string; data: AdminData }) {
             {kind === 'weekend' && 'Zi liberă (weekend). '}
             {kind === 'holiday' && 'Sărbătoare legală. '}
             {closed && `Închisă pentru comenzi noi${closed.reason ? `: ${closed.reason}` : ''}. `}
-            {kind === 'work' && `${active.length} din ${capacity} locuri ocupate. `}
+            {kind === 'work' && `${active.length} din ${dayCapacity()} locuri ocupate. `}
             {active.length > 0 && `≈ ${formatPallets(pallets)} de pregătit.`}
           </p>
         </div>
