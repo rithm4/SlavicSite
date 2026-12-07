@@ -394,10 +394,10 @@ export function OrderWizard() {
             )}
             <div className="actions-total">
               <span className="muted">
-                Total
+                Total fără TVA
               </span>
               <strong>
-                {formatMoney(quote.total)} {currency}
+                {formatMoney(quote.netTotal)} {currency}
               </strong>
             </div>
             {isLast ? (

@@ -6,9 +6,10 @@ export function QuoteTotals({ quote }: { quote: Quote }) {
   return (
     <dl className="totals">
       <div className="grand">
-        <dt>Total de plată</dt>
+        {/* pe ecran fără TVA (prețurile site-ului sunt fără TVA); TVA-ul apare pe factura proformă */}
+        <dt>Total fără TVA</dt>
         <dd>
-          {formatMoney(quote.total)} {currency}
+          {formatMoney(quote.netTotal)} {currency}
         </dd>
       </div>
     </dl>

@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { currency } from '../../config/company'
 import { useAccount } from '../../lib/account'
 import { fromIsoDate, toIsoDate } from '../../lib/dates'
-import { formatMoney, formatPallets } from '../../lib/format'
+import { formatMoney, formatPallets, formatUnitQty } from '../../lib/format'
 import { useHashParam } from '../../lib/useRoute'
 import { Notice, StatusBadge } from '../account/shared'
 import { errorText } from '../account/util'
@@ -198,7 +198,7 @@ function DaySheet({ day, data }: { day: string; data: AdminData }) {
                 {o.draft.deliveryMethod === 'delivery' ? o.draft.deliveryAddress : 'Ridicare de la sediu'}
               </p>
               <p className="muted day-order-meta">
-                {o.quote.lines.map((l) => `${l.description} × ${l.qty}`).join(', ')} · ≈ {formatPallets(o.quote.totalPallets)} ·{' '}
+                {o.quote.lines.map((l) => `${l.description} × ${formatUnitQty(l.qty, l.unit)}`).join(', ')} · ≈ {formatPallets(o.quote.totalPallets)} ·{' '}
                 {formatMoney(o.quote.total)} {currency}
               </p>
               <p className="day-order-contact">

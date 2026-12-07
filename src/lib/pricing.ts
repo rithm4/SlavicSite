@@ -10,6 +10,7 @@ import {
 } from '../config/catalog'
 import type { ProductDims, StandardProduct } from '../config/catalog'
 import { vatRate } from '../config/company'
+import { formatUnitQty } from './format'
 import type { CustomItem, OrderDraft, Quote, QuoteLine } from './types'
 
 export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100
@@ -105,9 +106,25 @@ export function computeQuote(draft: OrderDraft): Quote {
     const sized = sizedProduct(product, draft)
     if (sized.changed && sized.dims && validateDims(sized.dims)) continue
     totalPieces += qty
+    const details = sized.changed ? `${sized.size} mm, dimensiuni la cerere` : `${sized.size} mm`
+    if (product.pricePerM3 !== undefined) {
+      // vândut la m³: cantitatea și prețul în m³ (1 m³ × 275 = 275,00), bucățile doar la detalii.
+      // Pe bucată, prețul rotunjit (0,0489) × bucățile ar da câțiva cenți în minus sau în plus.
+      const volume = Math.round(qty * sized.volumeM3 * 1000) / 1000
+      lines.push({
+        description: product.name,
+        details: `${details}, ${formatUnitQty(qty, product.unit)}`,
+        unit: 'm³',
+        qty: volume,
+        unitPrice: product.pricePerM3,
+        pallets: qty / sized.piecesPerPallet,
+        total: round2(volume * product.pricePerM3),
+      })
+      continue
+    }
     lines.push({
       description: product.name,
-      details: sized.changed ? `${sized.size} mm, dimensiuni la cerere` : `${sized.size} mm`,
+      details,
       unit: product.unit,
       qty,
       unitPrice: sized.price,
